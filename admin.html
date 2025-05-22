@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Mahbub Bello</title>
+    <meta name="description" content="Admin dashboard for managing Mahbub Bello's website.">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="Smiling in the Sunlight.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <img src="Smiling in the Sunlight.png" alt="Mahbub Bello" class="login-avatar">
+                <h1>Admin Dashboard</h1>
+                <p>Enter your credentials to access the admin panel</p>
+            </div>
+            
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember-me" name="remember">
+                        <span class="checkmark"></span>
+                        Remember me for 30 days
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                
+                <div id="login-error" class="login-error" style="display: none;">
+                    Invalid credentials. Please try again.
+                </div>
+            </form>
+            
+            <div class="login-footer">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Username: <code>mahbub</code></p>
+                <p>Password: <code>admin123</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="admin-dashboard" style="display: none;">
+        <!-- Sidebar -->
+        <div class="admin-sidebar">
+            <div class="admin-logo">
+                <img src="Smiling in the Sunlight.png" alt="Mahbub Bello" class="admin-avatar">
+                <div class="admin-info">
+                    <h3>Mahbub Bello</h3>
+                    <span class="admin-role">Super Admin</span>
+                </div>
+            </div>
+            
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="#dashboard" class="nav-link active" data-section="dashboard">📊 Dashboard</a></li>
+                    <li><a href="#content" class="nav-link" data-section="content">📝 Content</a></li>
+                    <li><a href="#blog" class="nav-link" data-section="blog">✏️ Blog</a></li>
+                    <li><a href="#analytics" class="nav-link" data-section="analytics">📈 Analytics</a></li>
+                    <li><a href="#settings" class="nav-link" data-section="settings">⚙️ Settings</a></li>
+                    <li><a href="#backup" class="nav-link" data-section="backup">💾 Backup</a></li>
+                    <li><a href="#tools" class="nav-link" data-section="tools">🔧 Tools</a></li>
+                </ul>
+            </nav>
+            
+            <div class="admin-footer">
+                <button id="logout-btn" class="btn btn-secondary btn-small">Logout</button>
+                <a href="index.html" class="btn btn-primary btn-small" target="_blank">View Site</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <header class="admin-header">
+                <h1 id="section-title">Dashboard</h1>
+                <div class="admin-actions">
+                    <span id="last-updated" class="last-updated">Last updated: Just now</span>
+                    <button id="refresh-btn" class="btn btn-secondary btn-small">🔄 Refresh</button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="admin-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📝</div>
+                            <div class="stat-info">
+                                <h3 id="total-posts-stat">0</h3>
+                                <p>Total Posts</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">📄</div>
+                            <div class="stat-info">
+                                <h3 id="published-posts-stat">0</h3>
+                                <p>Published</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-info">
+                                <h3 id="draft-posts-stat">0</h3>
+                                <p>Drafts</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">👁️</div>
+                            <div class="stat-info">
+                                <h3 id="total-views-stat">0</h3>
+                                <p>Total Views</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3>Recent Activity</h3>
+                            <div id="recent-activity" class="activity-list">
+                                <!-- Activity items will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <h3>Quick Actions</h3>
+                            <div class="quick-actions">
+                                <a href="blog-editor.html" class="quick-action" target="_blank">
+                                    <span class="action-icon">✏️</span>
+                                    <span>Write New Post</span>
+                                </a>
+                                <button class="quick-action" onclick="adminSystem.exportData()">
+                                    <span class="action-icon">💾</span>
+                                    <span>Export Data</span>
+                                </button>
+                                <button class="quick-action" onclick="adminSystem.clearCache()">
+                                    <span class="action-icon">🗑️</span>
+                                    <span>Clear Cache</span>
+                                </button>
+                                <a href="index.html" class="quick-action" target="_blank">
+                                    <span class="action-icon">🌐</span>
+                                    <span>View Website</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>System Status</h3>
+                        <div class="system-status">
+                            <div class="status-item">
+                                <span class="status-label">Website Status</span>
+                                <span class="status-value status-online">🟢 Online</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Blog System</span>
+                                <span class="status-value status-online">🟢 Active</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Local Storage</span>
+                                <span class="status-value" id="storage-status">🟢 Available</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Last Backup</span>
+                                <span class="status-value" id="last-backup">Never</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Content Section -->
+                <section id="content-section" class="admin-section">
+                    <div class="section-header">
+                        <h2>Content Management</h2>
+                        <button class="btn btn-primary" onclick="adminSystem.showContentEditor()">Add New Content</button>
+                    </div>
+                    
+                    <div class="content-tabs">
+                        <button class="tab-btn active" data-tab="pages">Pages</button>
+                        <button class="tab-btn" data-tab="media">Media</button>
+                        <button class="tab-btn" data-tab="seo">SEO</button>
+                    </div>
+                    
+                    <div id="content-pages" class="tab-content active">
+                        <div class="content-list">
+                            <!-- Page management will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div id="content-media" class="tab-content">
+                        <div class="media-grid">
+                            <!-- Media files will be listed here -->
+                        </div>
+                    </div>
+                    
+                    <div id="content-seo" class="tab-content">
+                        <div class="seo-settings">
+                            <!-- SEO settings will be here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Blog Section -->
+                <section id="blog-section" class="admin-section">
+                    <div class="section-header">
+                        <h2>Blog Management</h2>
+                        <a href="blog-editor.html" class="btn btn-primary" target="_blank">New Post</a>
+                    </div>
+                    
+                    <div class="blog-stats">
+                        <div class="blog-stat">
+                            <span class="stat-number" id="blog-total">0</span>
+                            <span class="stat-label">Total Posts</span>
+                        </div>
+                        <div class="blog-stat">
+                            <span class="stat-number" id="blog-published">0</span>
+                            <span class="stat-label">Published</span>
+                        </div>
+                        <div class="blog-stat">
+                            <span class="stat-number" id="blog-drafts">0</span>
+                            <span class="stat-label">Drafts</span>
+                        </div>
+                    </div>
+                    
+                    <div id="blog-posts-list" class="blog-posts-admin">
+                        <!-- Blog posts will be populated here -->
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section id="analytics-section" class="admin-section">
+                    <div class="section-header">
+                        <h2>Analytics & Insights</h2>
+                        <select id="analytics-period" class="form-select">
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                        </select>
+                    </div>
+                    
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h3>Page Views</h3>
+                            <canvas id="pageViewsChart"></canvas>
+                        </div>
+                        
+                        <div class="analytics-card">
+                            <h3>Popular Posts</h3>
+                            <div id="popular-posts" class="popular-posts-list">
+                                <!-- Popular posts will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings-section" class="admin-section">
+                    <div class="section-header">
+                        <h2>Settings</h2>
+                    </div>
+                    
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>General Settings</h3>
+                            <form id="general-settings-form">
+                                <div class="form-group">
+                                    <label for="site-title">Site Title</label>
+                                    <input type="text" id="site-title" value="Mahbub Bello - Data Scientist & AI Engineer">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="site-description">Site Description</label>
+                                    <textarea id="site-description" rows="3">Versatile AI/ML engineer with experience in developing end-to-end data platforms and cloud-based solutions.</textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </form>
+                        </div>
+                        
+                        <div class="settings-card">
+                            <h3>Security Settings</h3>
+                            <form id="security-settings-form">
+                                <div class="form-group">
+                                    <label for="change-password">Change Password</label>
+                                    <input type="password" id="change-password" placeholder="New password">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="confirm-password">Confirm Password</label>
+                                    <input type="password" id="confirm-password" placeholder="Confirm new password">
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Update Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Backup Section -->
+                <section id="backup-section" class="admin-section">
+                    <div class="section-header">
+                        <h2>Backup & Export</h2>
+                    </div>
+                    
+                    <div class="backup-grid">
+                        <div class="backup-card">
+                            <h3>Create Backup</h3>
+                            <p>Export all your data including posts, settings, and content.</p>
+                            <button class="btn btn-primary" onclick="adminSystem.createBackup()">Create Full Backup</button>
+                        </div>
+                        
+                        <div class="backup-card">
+                            <h3>Import Data</h3>
+                            <p>Import data from a backup file or external source.</p>
+                            <input type="file" id="import-file" accept=".json" style="display: none;">
+                            <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Import Backup</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tools Section -->
+                <section id="tools-section" class="admin-section">
+                    <div class="section-header">
+                        <h2>Developer Tools</h2>
+                    </div>
+                    
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <h3>Cache Management</h3>
+                            <p>Clear browser cache and local storage.</p>
+                            <button class="btn btn-secondary" onclick="adminSystem.clearCache()">Clear Cache</button>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <h3>Debug Mode</h3>
+                            <p>Enable detailed logging and debug information.</p>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="debug-mode">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="tool-card">
+                            <h3>Performance</h3>
+                            <p>Analyze website performance and optimization.</p>
+                            <button class="btn btn-primary" onclick="adminSystem.runPerformanceTest()">Run Test</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="blog-manager.js"></script>
+    <script src="admin-system.js"></script>
+</body>
+</html>
