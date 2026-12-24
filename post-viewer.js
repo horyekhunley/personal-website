@@ -1,338 +1,278 @@
-// Post Viewer System
+// Enhanced Article Reader: slug/id routing, reading progress, TOC, code copy, prev/next, related posts
 class PostViewer {
     constructor() {
-        this.storageKey = 'mahbub-blog-posts';
-        this.posts = [];
+        this.allPosts = [];
         this.currentPost = null;
-        this.postId = this.getPostIdFromURL();
-
         this.init();
     }
 
-    init() {
-        this.loadPosts();
-        this.loadPost();
-        this.setupEventListeners();
+    async init() {
+        this.setupReadingProgress();
+        await this.loadAllPosts();
+        this.resolveAndRenderPost();
     }
 
-    getPostIdFromURL() {
-        const urlParams = new URLSearchParams(window.location.search);
-        return urlParams.get('id');
+    setupReadingProgress() {
+        const bar = document.getElementById('reading-progress');
+        if (!bar) return;
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+            bar.style.width = `${progress}%`;
+        }, { passive: true });
     }
 
-    loadPosts() {
+    async loadAllPosts() {
         try {
-            const stored = localStorage.getItem(this.storageKey);
-            this.posts = stored ? JSON.parse(stored) : [];
-        } catch (error) {
-            console.error('Error loading posts:', error);
-            this.posts = [];
-        }
-    }
-
-    async loadPost() {
-        if (!this.postId) {
-            this.showError('No post ID provided');
-            return;
-        }
-
-        // First try to find in native posts
-        const post = this.posts.find(p => p.id === this.postId);
-
-        if (post) {
-            if (post.status !== 'published') {
-                this.showError('Post is not published');
-                return;
-            }
-            this.currentPost = post;
-            this.renderPost();
-            return;
-        }
-
-        // If not found in native posts, try loading from local JSON
-        await this.loadFromLocalJSON();
-    }
-
-    async loadFromLocalJSON() {
-        try {
-            // Show loading state
-            document.getElementById('post-loading').style.display = 'block';
-            document.getElementById('post-error').style.display = 'none';
-            document.getElementById('post-content').style.display = 'none';
-
-            // Fetch the local JSON file
             const response = await fetch('./articles.json');
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
-            const hashnodePost = data.posts.find(post =>
-                post._id === this.postId ||
-                post.cuid === this.postId ||
-                post.id === this.postId
-            );
-
-            if (hashnodePost) {
-                // Transform Hashnode post to our format
-                this.currentPost = {
-                    id: hashnodePost._id || hashnodePost.cuid,
-                    title: hashnodePost.title,
-                    content: hashnodePost.contentMarkdown || hashnodePost.content,
-                    excerpt: hashnodePost.brief || this.extractBrief(hashnodePost.contentMarkdown),
-                    created: hashnodePost.dateAdded || hashnodePost.createdAt,
-                    readTime: hashnodePost.readTime || this.calculateReadTime(hashnodePost.contentMarkdown),
-                    coverImage: hashnodePost.coverImage,
-                    tags: this.extractTags(hashnodePost.tags),
-                    views: hashnodePost.views || 0,
-                    isExternal: true,
-                    source: 'hashnode',
-                    slug: hashnodePost.slug,
-                    category: 'Technology', // Default category for external posts
-                    status: 'published'
-                };
-
-                this.renderPost();
-            } else {
-                this.showError('Post not found');
-            }
-
-        } catch (error) {
-            console.error('Error loading from local JSON:', error);
-            this.showError('Failed to load post');
+            this.allPosts = (data.posts || [])
+                .map(p => this.normalizePost(p))
+                .sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+        } catch (err) {
+            console.error('Failed to load articles.json:', err);
+            this.allPosts = [];
         }
     }
 
-    extractBrief(content) {
-        if (!content) return 'No description available.';
-
-        // Remove markdown formatting and get first 150 characters
-        const plainText = content
-            .replace(/[#*`_~\[\]()]/g, '') // Remove markdown symbols
-            .replace(/\n+/g, ' ') // Replace newlines with spaces
-            .trim();
-
-        return plainText.length > 150
-            ? plainText.substring(0, 150) + '...'
-            : plainText;
+    normalizePost(post) {
+        const content = post.contentMarkdown || post.content || '';
+        const rawTags = Array.isArray(post.tags)
+            ? post.tags.map(t => (typeof t === 'string' ? t : t.name)).filter(t => t && !/^[0-9a-f]{24}$/i.test(t))
+            : [];
+        const tags = rawTags.length > 0 ? rawTags : this.deriveTopicTags(post.title || '', content);
+        const id = post._id || post.cuid || post.id;
+        const slug = post.slug || '';
+        return {
+            id,
+            slug,
+            title: post.title || 'Untitled Post',
+            content,
+            brief: post.brief || '',
+            dateAdded: post.dateAdded || post.createdAt || new Date().toISOString(),
+            readTime: post.readTime || Math.max(1, Math.ceil(content.split(/\s+/).length / 200)),
+            tags,
+            url: slug ? `post.html?slug=${encodeURIComponent(slug)}` : `post.html?id=${encodeURIComponent(id)}`
+        };
     }
 
-    extractTags(tags) {
-        if (!tags || !Array.isArray(tags)) return [];
-
-        // Handle both string tags and object tags
-        return tags.map(tag => {
-            if (typeof tag === 'string') return tag;
-            if (tag && tag.name) return tag.name;
-            return 'Tag';
-        }).slice(0, 5); // Limit to 5 tags
+    deriveTopicTags(title, content) {
+        const text = `${title} ${content.slice(0, 600)}`.toLowerCase();
+        const rules = [
+            ['AI & LLMs', /\b(rag|llm|ai|gpt|transformer|langchain|embedding|machine learning)\b/],
+            ['Python', /\b(python|django|flask|fastapi|pandas|pytorch)\b/],
+            ['Node.js & APIs', /\b(node\.?js|express|mongodb|jwt|api|rest|javascript)\b/],
+            ['Linux & DevOps', /\b(linux|ubuntu|bash|docker|terminal|git)\b/],
+            ['Data Science', /\b(data science|analytics|dataset|visualization)\b/]
+        ];
+        const matched = rules.filter(([, re]) => re.test(text)).map(([label]) => label);
+        return matched.length > 0 ? matched : ['Engineering'];
     }
 
-    calculateReadTime(content) {
-        if (!content) return 1;
+    resolveAndRenderPost() {
+        const loadingEl = document.getElementById('post-loading');
+        const errorEl = document.getElementById('post-error');
+        const layoutEl = document.getElementById('post-layout');
 
-        const wordsPerMinute = 200;
-        const wordCount = content.split(/\s+/).length;
-        const readTime = Math.ceil(wordCount / wordsPerMinute);
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get('slug');
+        const id = params.get('id');
 
-        return Math.max(1, readTime);
-    }
-
-    showError(message) {
-        document.getElementById('post-loading').style.display = 'none';
-        document.getElementById('post-error').style.display = 'block';
-        document.getElementById('post-content').style.display = 'none';
-
-        // Update error message if needed
-        const errorDiv = document.getElementById('post-error');
-        if (message !== 'Post not found') {
-            errorDiv.querySelector('h2').textContent = 'Error';
-            errorDiv.querySelector('p').textContent = message;
+        if (this.allPosts.length === 0) {
+            if (loadingEl) loadingEl.style.display = 'none';
+            if (errorEl) errorEl.style.display = 'block';
+            return;
         }
+
+        if (slug) {
+            this.currentPost = this.allPosts.find(p => p.slug === slug);
+        } else if (id) {
+            this.currentPost = this.allPosts.find(p => p.id === id);
+        } else {
+            this.currentPost = this.allPosts[0];
+        }
+
+        if (!this.currentPost) {
+            if (loadingEl) loadingEl.style.display = 'none';
+            if (errorEl) errorEl.style.display = 'block';
+            return;
+        }
+
+        this.renderPost();
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (layoutEl) layoutEl.style.display = 'grid';
     }
 
     renderPost() {
         const post = this.currentPost;
+        document.title = `${post.title} - Mahbub Bello`;
 
-        // Hide loading, show content
-        document.getElementById('post-loading').style.display = 'none';
-        document.getElementById('post-error').style.display = 'none';
-        document.getElementById('post-content').style.display = 'block';
+        const titleEl = document.getElementById('article-title');
+        const dateEl = document.getElementById('post-date');
+        const readTimeEl = document.getElementById('post-read-time');
+        const excerptEl = document.getElementById('post-excerpt');
+        const tagsEl = document.getElementById('post-tags');
+        const bodyEl = document.getElementById('post-body');
 
-        // Update page title and meta tags
-        this.updatePageMeta(post);
-
-        // Render post content
-        document.getElementById('article-title').textContent = post.title;
-        document.getElementById('post-date').textContent = this.formatDate(post.created);
-        document.getElementById('post-read-time').textContent = `${post.readTime} min read`;
-        document.getElementById('post-category').textContent = post.category;
-
-        // Render excerpt if available
-        const excerptElement = document.getElementById('post-excerpt');
-        if (post.excerpt) {
-            excerptElement.textContent = post.excerpt;
-            excerptElement.style.display = 'block';
-        } else {
-            excerptElement.style.display = 'none';
+        if (titleEl) titleEl.textContent = post.title;
+        if (dateEl) {
+            dateEl.textContent = new Date(post.dateAdded).toLocaleDateString('en-US', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+        if (readTimeEl) readTimeEl.textContent = `${post.readTime} min read`;
+        if (excerptEl) {
+            excerptEl.textContent = post.brief;
+            excerptEl.style.display = post.brief ? 'block' : 'none';
+        }
+        if (tagsEl) {
+            tagsEl.innerHTML = post.tags.map(t => `<span class="tag-pill">${this.escapeHtml(t)}</span>`).join('');
         }
 
-        // Render markdown content
-        this.renderMarkdown(post.content);
+        if (bodyEl) {
+            const cleanMarkdown = (post.content || '').replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\s+align="[^"]*"\)/g, '![$1]($2)');
+            const rawHtml = typeof marked !== 'undefined' ? marked.parse(cleanMarkdown) : `<p>${this.escapeHtml(cleanMarkdown)}</p>`;
+            bodyEl.innerHTML = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(rawHtml) : rawHtml;
 
-        // Render tags
-        this.renderTags(post.tags);
+            if (typeof Prism !== 'undefined') {
+                Prism.highlightAllUnder(bodyEl);
+            }
+            this.enhanceCodeBlocks(bodyEl);
+            this.buildTOC(bodyEl);
+        }
 
-        // Setup sharing
-        this.setupSharing(post);
-
-        // Setup edit link
-        this.setupEditLink(post);
-
-        console.log('✅ Post rendered successfully:', post.title);
+        this.setupShareLinks(post);
+        this.renderPrevNextAndRelated(post);
     }
 
-    updatePageMeta(post) {
-        // Update title
-        document.title = `${post.title} - Mahbub Bello`;
-        document.getElementById('post-title').setAttribute('content', `${post.title} - Mahbub Bello`);
+    enhanceCodeBlocks(container) {
+        container.querySelectorAll('pre').forEach(pre => {
+            if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'code-block-wrap';
+            pre.parentNode.insertBefore(wrapper, pre);
+            wrapper.appendChild(pre);
 
-        // Update description
-        const description = post.excerpt || `Blog post: ${post.title}`;
-        document.getElementById('post-description').setAttribute('content', description);
-
-        // Update keywords
-        const keywords = ['Blog', 'Mahbub Bello', ...post.tags].join(', ');
-        document.getElementById('post-keywords').setAttribute('content', keywords);
-
-        // Update Open Graph tags
-        const currentURL = window.location.href;
-        document.getElementById('og-url').setAttribute('content', currentURL);
-        document.getElementById('og-title').setAttribute('content', post.title);
-        document.getElementById('og-description').setAttribute('content', description);
-
-        // Update Twitter tags
-        document.getElementById('twitter-url').setAttribute('content', currentURL);
-        document.getElementById('twitter-title').setAttribute('content', post.title);
-        document.getElementById('twitter-description').setAttribute('content', description);
-    }
-
-    renderMarkdown(content) {
-        try {
-            // Configure marked for better rendering
-            marked.setOptions({
-                breaks: true,
-                gfm: true,
-                highlight: function(code, lang) {
-                    if (lang && Prism.languages[lang]) {
-                        return Prism.highlight(code, Prism.languages[lang], lang);
-                    }
-                    return code;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'copy-code-btn';
+            btn.textContent = 'Copy';
+            btn.addEventListener('click', async () => {
+                const text = pre.innerText;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+                } catch {
+                    btn.textContent = 'Failed';
                 }
             });
-
-            const html = marked.parse(content);
-            const cleanHTML = DOMPurify.sanitize(html);
-            document.getElementById('post-body').innerHTML = cleanHTML;
-
-            // Highlight code blocks
-            if (typeof Prism !== 'undefined') {
-                Prism.highlightAll();
-            }
-
-        } catch (error) {
-            console.error('Error rendering markdown:', error);
-            document.getElementById('post-body').innerHTML = '<p>Error rendering post content.</p>';
-        }
+            wrapper.appendChild(btn);
+        });
     }
 
-    renderTags(tags) {
-        const tagsContainer = document.getElementById('post-tags');
+    buildTOC(container) {
+        const tocEl = document.getElementById('post-toc');
+        const tocList = document.getElementById('toc-list');
+        const layoutEl = document.getElementById('post-layout');
+        if (!tocEl || !tocList || !layoutEl) return;
 
-        if (!tags || tags.length === 0) {
-            tagsContainer.style.display = 'none';
+        const headings = Array.from(container.querySelectorAll('h2, h3'));
+        if (headings.length < 2) {
+            tocEl.style.display = 'none';
+            layoutEl.classList.remove('has-toc');
             return;
         }
 
-        const tagsHTML = tags.map(tag =>
-            `<span class="blog-tag">${tag}</span>`
-        ).join('');
-
-        tagsContainer.innerHTML = tagsHTML;
-        tagsContainer.style.display = 'block';
-    }
-
-    setupSharing(post) {
-        const currentURL = window.location.href;
-        const title = encodeURIComponent(post.title);
-        const text = encodeURIComponent(`Check out this blog post: ${post.title}`);
-
-        // Twitter share
-        const twitterURL = `https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(currentURL)}`;
-        document.getElementById('share-twitter').href = twitterURL;
-
-        // LinkedIn share
-        const linkedinURL = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentURL)}`;
-        document.getElementById('share-linkedin').href = linkedinURL;
-
-        // Copy link functionality
-        document.getElementById('copy-link').addEventListener('click', () => {
-            navigator.clipboard.writeText(currentURL).then(() => {
-                const btn = document.getElementById('copy-link');
-                const originalText = btn.textContent;
-                btn.textContent = 'Copied!';
-                setTimeout(() => {
-                    btn.textContent = originalText;
-                }, 2000);
-            }).catch(err => {
-                console.error('Failed to copy link:', err);
-                alert('Failed to copy link to clipboard');
-            });
-        });
-    }
-
-    setupEditLink(post) {
-        const editLink = document.getElementById('edit-post');
-        editLink.href = `blog-editor.html?edit=${post.id}`;
-    }
-
-    setupEventListeners() {
-        // Handle browser back/forward
-        window.addEventListener('popstate', () => {
-            this.postId = this.getPostIdFromURL();
-            this.loadPost();
-        });
-
-        // Handle keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            // Esc key to go back to blog
-            if (e.key === 'Escape') {
-                window.location.href = 'blog.html';
+        tocList.innerHTML = '';
+        headings.forEach((h, idx) => {
+            if (!h.id) {
+                h.id = `section-${idx}-${h.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
             }
+            const li = document.createElement('li');
+            li.className = h.tagName === 'H3' ? 'toc-h3' : 'toc-h2';
+            const a = document.createElement('a');
+            a.href = `#${h.id}`;
+            a.textContent = h.textContent;
+            li.appendChild(a);
+            tocList.appendChild(li);
+        });
 
-            // Ctrl/Cmd + E to edit post
-            if ((e.ctrlKey || e.metaKey) && e.key === 'e') {
-                e.preventDefault();
-                if (this.currentPost) {
-                    window.location.href = `blog-editor.html?edit=${this.currentPost.id}`;
+        tocEl.style.display = 'block';
+        layoutEl.classList.add('has-toc');
+    }
+
+    setupShareLinks(post) {
+        const url = window.location.href;
+        const tw = document.getElementById('share-twitter');
+        const li = document.getElementById('share-linkedin');
+        const copyBtn = document.getElementById('copy-link');
+
+        if (tw) {
+            tw.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(url)}`;
+        }
+        if (li) {
+            li.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+        }
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => { copyBtn.textContent = 'Copy Link'; }, 1500);
+                } catch {
+                    copyBtn.textContent = 'Copy Link';
                 }
-            }
-        });
+            });
+        }
     }
 
-    formatDate(dateString) {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
+    renderPrevNextAndRelated(post) {
+        const idx = this.allPosts.findIndex(p => p.id === post.id);
+        const prevNextEl = document.getElementById('post-prev-next');
+        if (prevNextEl && idx !== -1) {
+            const newer = idx > 0 ? this.allPosts[idx - 1] : null;
+            const older = idx < this.allPosts.length - 1 ? this.allPosts[idx + 1] : null;
+            let html = '';
+            if (newer) {
+                html += `<a class="prev-next-card" href="${newer.url}"><span class="prev-next-label">← Newer Article</span><span class="prev-next-title">${this.escapeHtml(newer.title)}</span></a>`;
+            }
+            if (older) {
+                html += `<a class="prev-next-card" href="${older.url}"><span class="prev-next-label">Older Article →</span><span class="prev-next-title">${this.escapeHtml(older.title)}</span></a>`;
+            }
+            prevNextEl.innerHTML = html;
+        }
+
+        const relatedEl = document.getElementById('related-posts');
+        if (relatedEl) {
+            const related = this.allPosts
+                .filter(p => p.id !== post.id && p.tags.some(t => post.tags.includes(t)))
+                .slice(0, 2);
+            if (related.length > 0) {
+                relatedEl.innerHTML = `
+                    <h3>Related Articles</h3>
+                    <div class="related-grid">
+                        ${related.map(r => `
+                            <a class="prev-next-card" href="${r.url}">
+                                <span class="prev-next-label">${r.readTime} min read</span>
+                                <span class="prev-next-title">${this.escapeHtml(r.title)}</span>
+                            </a>
+                        `).join('')}
+                    </div>
+                `;
+                relatedEl.style.display = 'block';
+            }
+        }
+    }
+
+    escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str || '';
+        return div.innerHTML;
     }
 }
 
-// Initialize post viewer when DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
-    if (window.location.pathname.includes('post.html')) {
-        new PostViewer();
-    }
+document.addEventListener('DOMContentLoaded', () => {
+    window.postViewer = new PostViewer();
 });

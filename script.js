@@ -1,110 +1,91 @@
-// Enhanced interactivity and performance optimizations
-document.addEventListener('DOMContentLoaded', function() {
-    // Smooth scrolling for anchor links
-    const links = document.querySelectorAll('a[href^="#"]');
-    links.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
+// Theme toggle, mobile navigation, and homepage latest posts preview
+(function () {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', initialTheme);
+})();
 
-    // Add loading states for external links
-    const externalLinks = document.querySelectorAll('a[target="_blank"]');
-    externalLinks.forEach(link => {
-        link.addEventListener('click', function() {
-            // Add a subtle loading indicator
-            this.style.opacity = '0.7';
-            setTimeout(() => {
-                this.style.opacity = '1';
-            }, 200);
-        });
-    });
-
-    // Lazy loading for images (progressive enhancement)
-    if ('IntersectionObserver' in window) {
-        const imageObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const img = entry.target;
-                    if (img.dataset.src) {
-                        img.src = img.dataset.src;
-                        img.removeAttribute('data-src');
-                        observer.unobserve(img);
-                    }
-                }
-            });
-        });
-
-        document.querySelectorAll('img[data-src]').forEach(img => {
-            imageObserver.observe(img);
-        });
-    }
-
-    // Add keyboard navigation enhancement
-    document.addEventListener('keydown', function(e) {
-        // Alt + H for home
-        if (e.altKey && e.key === 'h') {
-            e.preventDefault();
-            window.location.href = 'index.html';
-        }
-        // Alt + B for blog
-        if (e.altKey && e.key === 'b') {
-            e.preventDefault();
-            window.location.href = 'blog.html';
-        }
-    });
-
-    // Add subtle animations on scroll
-    if ('IntersectionObserver' in window) {
-        const animateOnScroll = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, {
-            threshold: 0.1
-        });
-
-        // Animate elements that come into view
-        document.querySelectorAll('.bio-summary, .image-section, .news-section').forEach(el => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(20px)';
-            el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
-            animateOnScroll.observe(el);
-        });
-    }
-
-    // Performance: Preload critical resources
-    const preloadLinks = [
-        'blog.html',
-        'books.html',
-        'quotes.html',
-        'bio.html'
-    ];
-
-    preloadLinks.forEach(href => {
-        const link = document.createElement('link');
-        link.rel = 'prefetch';
-        link.href = href;
-        document.head.appendChild(link);
-    });
-
-    // Add error handling for images
-    document.querySelectorAll('img').forEach(img => {
-        img.addEventListener('error', function() {
-            this.style.display = 'none';
-            console.warn('Failed to load image:', this.src);
-        });
-    });
-
-    console.log('🚀 Enhanced interactivity loaded successfully!');
+document.addEventListener('DOMContentLoaded', function () {
+    initThemeToggle();
+    initMobileNav();
+    loadLatestPostsPreview();
 });
+
+function initThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+
+    const updateButton = (theme) => {
+        btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+        btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        btn.setAttribute('title', theme === 'dark' ? 'Light mode' : 'Dark mode');
+    };
+
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    updateButton(current);
+
+    btn.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        updateButton(next);
+    });
+}
+
+function initMobileNav() {
+    const toggle = document.getElementById('nav-toggle');
+    const links = document.getElementById('nav-links');
+    if (!toggle || !links) return;
+
+    toggle.addEventListener('click', () => {
+        const isOpen = links.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+}
+
+async function loadLatestPostsPreview() {
+    const container = document.getElementById('latest-posts-preview');
+    if (!container) return;
+
+    try {
+        const response = await fetch('./articles.json');
+        if (!response.ok) throw new Error('Failed to load articles');
+        const data = await response.json();
+        const posts = (data.posts || [])
+            .slice()
+            .sort((a, b) => new Date(b.dateAdded || b.createdAt) - new Date(a.dateAdded || a.createdAt))
+            .slice(0, 3);
+
+        if (posts.length === 0) {
+            container.innerHTML = '<li class="post-preview-item"><a href="blog.html">Visit the blog →</a></li>';
+            return;
+        }
+
+        container.innerHTML = posts.map(post => {
+            const date = new Date(post.dateAdded || post.createdAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+            const readTime = post.readTime || 3;
+            const target = post.slug
+                ? `post.html?slug=${encodeURIComponent(post.slug)}`
+                : `post.html?id=${encodeURIComponent(post._id || post.cuid)}`;
+            return `
+                <li class="post-preview-item">
+                    <a href="${target}">${escapeHtml(post.title)}</a>
+                    <span class="post-preview-meta">${date} · ${readTime} min read</span>
+                </li>
+            `;
+        }).join('');
+    } catch (err) {
+        container.innerHTML = '<li class="post-preview-item"><a href="blog.html">Explore articles on the blog →</a></li>';
+    }
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+}

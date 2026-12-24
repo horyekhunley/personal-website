@@ -1,8 +1,8 @@
 User-agent: *
 Allow: /
 
-# Sitemap
-Sitemap: https://yourdomain.com/sitemap.xml
+# TODO: Replace with your live domain before enabling Sitemap
+# Sitemap: https://yourdomain.com/sitemap.xml
 
 # Disallow specific files if needed
 # Disallow: /private/

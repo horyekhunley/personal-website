@@ -4,194 +4,178 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Books - Mahbub Bello</title>
-    <meta name="description" content="Book recommendations and reviews by Mahbub Bello on AI, Technology, and Personal Development.">
-    <meta name="keywords" content="Books, AI, Technology, Machine Learning, Personal Development, Reading List">
+    <meta name="description" content="Book recommendations and reviews by Mahbub Bello on AI, Technology, Leadership, and Personal Development.">
     <meta name="author" content="Mahbub Oyekunle Bello">
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="">
     <meta property="og:title" content="Books - Mahbub Bello">
     <meta property="og:description" content="Book recommendations and reviews by Mahbub Bello on AI, Technology, and Personal Development.">
-    <meta property="og:image" content="Smiling in the Sunlight.png">
+    <meta property="og:image" content="profile.webp">
 
-    <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="">
     <meta property="twitter:title" content="Books - Mahbub Bello">
     <meta property="twitter:description" content="Book recommendations and reviews by Mahbub Bello on AI, Technology, and Personal Development.">
-    <meta property="twitter:image" content="Smiling in the Sunlight.png">
+    <meta property="twitter:image" content="profile.webp">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="Smiling in the Sunlight.png">
-
-    <!-- Fonts -->
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="sidebar">
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li><a href="blog.html">Blog</a></li>
-                <li><a href="quotes.html">Quotes</a></li>
-                <li><a href="bio.html">Bio</a></li>
-                <li><a href="admin.html">🔐 Admin</a></li>
-                <li><a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a></li>
-                <li><a href="mailto:mahbubbello@gmail.com">Email</a></li>
-            </ul>
-        </div>
-        <div class="main-content">
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Primary">
+            <a href="index.html" class="nav-brand">Mahbub Bello</a>
+            <div class="nav-right">
+                <ul id="nav-links" class="nav-links">
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="books.html" class="active">Books</a></li>
+                    <li><a href="quotes.html">Quotes</a></li>
+                    <li><a href="bio.html">Bio</a></li>
+                </ul>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+                <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
             <h1>Books</h1>
-            <div class="books-content">
-                <div class="books-intro">
-                    <p>Books that have shaped my thinking on technology, leadership, and life. A curated collection of recommendations across various domains. Click on any book title to view it on Amazon.</p>
+            <p class="page-subtitle">Books that have shaped my thinking on technology, leadership, and life. Click any title to view it on Amazon.</p>
+        </div>
+
+        <div class="books-content">
+            <section class="book-category">
+                <h2>Leadership &amp; Biography</h2>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Long-Walk-Freedom-Autobiography-Mandela/dp/0316548189" target="_blank" rel="noopener noreferrer">A Long Walk to Freedom</a></h3>
+                    <p class="book-author">by Nelson Mandela</p>
+                    <p>The autobiography of one of the greatest leaders of our time. Mandela's journey from activist to president offers profound lessons on resilience, forgiveness, and leadership.</p>
                 </div>
-
-                <div class="book-categories">
-                    <section class="book-category">
-                        <h2>Leadership & Biography</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Long-Walk-Freedom-Autobiography-Mandela/dp/0316548189" target="_blank" rel="noopener noreferrer">A Long Walk to Freedom</a></h3>
-                                <p class="book-author">by Nelson Mandela</p>
-                                <p>The autobiography of one of the greatest leaders of our time. Mandela's journey from activist to president offers profound lessons on resilience, forgiveness, and leadership.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Leadership-Brian-Tracy/dp/0814436323" target="_blank" rel="noopener noreferrer">Leadership</a></h3>
-                                <p class="book-author">by Brian Tracy</p>
-                                <p>A comprehensive guide to developing leadership skills. Tracy provides practical strategies for inspiring teams, making decisions, and achieving extraordinary results.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Born-Crime-Stories-African-Childhood/dp/0399588175" target="_blank" rel="noopener noreferrer">Born a Crime</a></h3>
-                                <p class="book-author">by Trevor Noah</p>
-                                <p>A memoir about growing up in South Africa during apartheid. Noah's story is both heartbreaking and hilarious, offering insights into resilience, identity, and the power of humor.</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="book-category">
-                        <h2>Technology & Business</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Hit-Refresh-Rediscover-Microsofts-Everyone/dp/0062652508" target="_blank" rel="noopener noreferrer">Hit Refresh</a></h3>
-                                <p class="book-author">by Satya Nadella</p>
-                                <p>Microsoft's CEO shares his vision for technology's role in society. Nadella discusses the transformation of Microsoft and how technology can empower every person and organization.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Business-Speed-Thought-Succeeding-Economy/dp/0446525685" target="_blank" rel="noopener noreferrer">Business at the Speed of Thought</a></h3>
-                                <p class="book-author">by Bill Gates</p>
-                                <p>Gates explores how digital technology can solve business problems in fundamentally new ways. A visionary look at the future of business and technology integration.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Zero-One-Notes-Startups-Future/dp/0804139296" target="_blank" rel="noopener noreferrer">Zero to One</a></h3>
-                                <p class="book-author">by Peter Thiel</p>
-                                <p>PayPal co-founder and Facebook investor Peter Thiel shows how we can find singular ways to create those new things. Essential reading for entrepreneurs and innovators.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Four-Hidden-DNA-Amazon-Facebook/dp/0735213658" target="_blank" rel="noopener noreferrer">The Four</a></h3>
-                                <p class="book-author">by Scott Galloway</p>
-                                <p>An analysis of the four companies that dominate our lives: Amazon, Apple, Facebook, and Google. Galloway reveals how they've infiltrated our most basic emotions and reshaped our economy.</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="book-category">
-                        <h2>Psychology & Human Behavior</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/You-Are-Not-So-Smart/dp/1592407366" target="_blank" rel="noopener noreferrer">You're Not So Smart</a></h3>
-                                <p class="book-author">by David McRaney</p>
-                                <p>A fascinating exploration of cognitive biases and self-delusion. McRaney reveals why we believe things that aren't true and how our minds trick us daily.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Why-Men-Dont-Listen-Women/dp/0767907310" target="_blank" rel="noopener noreferrer">Why Men Don't Listen and Women Can't Read Maps</a></h3>
-                                <p class="book-author">by Allan and Barbara Pease</p>
-                                <p>An insightful look at the differences between male and female brains. The Peases explain how understanding these differences can improve communication and relationships.</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="book-category">
-                        <h2>Personal Development & Philosophy</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Subtle-Art-Not-Giving-Counterintuitive/dp/0062457713" target="_blank" rel="noopener noreferrer">The Subtle Art of Not Giving a F*ck</a></h3>
-                                <p class="book-author">by Mark Manson</p>
-                                <p>A counterintuitive approach to living a good life. Manson argues that the key to a better life is not giving a damn about more things, but giving a damn about fewer, more important things.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Emerge-Shobowale-Lukman-David/dp/1543956947" target="_blank" rel="noopener noreferrer">Emerge</a></h3>
-                                <p class="book-author">by Shobowale Lukman David</p>
-                                <p>A powerful guide to personal transformation and emerging into your best self. David provides practical insights for overcoming challenges and achieving your potential.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Alchemist-Paulo-Coelho/dp/0062315005" target="_blank" rel="noopener noreferrer">The Alchemist</a></h3>
-                                <p class="book-author">by Paulo Coelho</p>
-                                <p>A timeless tale about following your dreams and listening to your heart. Coelho's masterpiece offers profound insights about pursuing your personal legend and finding your purpose.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Secret-Letters-Monk-Sold-Ferrari/dp/0062514547" target="_blank" rel="noopener noreferrer">The Secret Letters of the Monk Who Sold His Ferrari</a></h3>
-                                <p class="book-author">by Robin Sharma</p>
-                                <p>A collection of wisdom letters that reveal the secrets to living an extraordinary life. Sharma shares timeless principles for personal mastery and spiritual growth.</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="book-category">
-                        <h2>Data Science & Critical Thinking</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Factfulness-Reasons-World-Things-Better/dp/1250107814" target="_blank" rel="noopener noreferrer">Factfulness</a></h3>
-                                <p class="book-author">by Hans Rosling</p>
-                                <p>Ten reasons we're wrong about the world—and why things are better than you think. Rosling reveals the systematic thinking errors that distort our perspective on the world.</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="book-category">
-                        <h2>Fiction & Politics</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/President-Missing-Novel-Bill-Clinton/dp/0316412694" target="_blank" rel="noopener noreferrer">The President Is Missing</a></h3>
-                                <p class="book-author">by James Patterson and Bill Clinton</p>
-                                <p>A political thriller that combines Patterson's storytelling with Clinton's insider knowledge. A gripping tale of power, politics, and national security.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Unhinged-Insiders-Account-Trump-House/dp/1501179713" target="_blank" rel="noopener noreferrer">Unhinged</a></h3>
-                                <p class="book-author">by Omarosa Manigault Newman</p>
-                                <p>An insider's account of the Trump White House. Newman provides a behind-the-scenes look at the chaos and dysfunction within the administration.</p>
-                            </div>
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Half-Yellow-Sun-Chimamanda-Adichie/dp/1400095204" target="_blank" rel="noopener noreferrer">Half of a Yellow Sun</a></h3>
-                                <p class="book-author">by Chimamanda Ngozi Adichie</p>
-                                <p>A powerful novel about the Nigerian Civil War. Adichie weaves together the lives of characters caught in the turmoil of war, love, and survival in 1960s Nigeria.</p>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="book-category">
-                        <h2>History & Culture</h2>
-                        <div class="book-list">
-                            <div class="book-item">
-                                <h3><a href="https://www.amazon.com/Nigeria-Exploring-Countries-Douglas-Phillips/dp/1422221490" target="_blank" rel="noopener noreferrer">Nigeria</a></h3>
-                                <p class="book-author">by Douglas A. Phillips</p>
-                                <p>An exploration of Nigeria's rich history, diverse cultures, and complex political landscape. Phillips provides insights into Africa's most populous nation and its role in the continent's future.</p>
-                            </div>
-                        </div>
-                    </section>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Leadership-Brian-Tracy/dp/0814436323" target="_blank" rel="noopener noreferrer">Leadership</a></h3>
+                    <p class="book-author">by Brian Tracy</p>
+                    <p>A comprehensive guide to developing leadership skills with practical strategies for inspiring teams, making decisions, and achieving extraordinary results.</p>
                 </div>
-
-                <div class="reading-note">
-                    <p><em>This list represents books that have significantly influenced my thinking across leadership, technology, psychology, and personal development. Each book offers unique insights and perspectives that continue to shape my approach to life and work. Click on any title to purchase from Amazon.</em></p>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Born-Crime-Stories-African-Childhood/dp/0399588175" target="_blank" rel="noopener noreferrer">Born a Crime</a></h3>
+                    <p class="book-author">by Trevor Noah</p>
+                    <p>A memoir about growing up in South Africa during apartheid, offering insights into resilience, identity, and the power of humor.</p>
                 </div>
+            </section>
+
+            <section class="book-category">
+                <h2>Technology &amp; Business</h2>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Hit-Refresh-Rediscover-Microsofts-Everyone/dp/0062652508" target="_blank" rel="noopener noreferrer">Hit Refresh</a></h3>
+                    <p class="book-author">by Satya Nadella</p>
+                    <p>Microsoft's CEO shares his vision for technology's role in society and the cultural transformation of Microsoft.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Business-Speed-Thought-Succeeding-Economy/dp/0446525685" target="_blank" rel="noopener noreferrer">Business at the Speed of Thought</a></h3>
+                    <p class="book-author">by Bill Gates</p>
+                    <p>Explores how digital technology can solve business problems in fundamentally new ways.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Zero-One-Notes-Startups-Future/dp/0804139296" target="_blank" rel="noopener noreferrer">Zero to One</a></h3>
+                    <p class="book-author">by Peter Thiel</p>
+                    <p>Shows how to find singular ways to create genuinely new things. Essential reading for builders and innovators.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Four-Hidden-DNA-Amazon-Facebook/dp/0735213658" target="_blank" rel="noopener noreferrer">The Four</a></h3>
+                    <p class="book-author">by Scott Galloway</p>
+                    <p>An analysis of Amazon, Apple, Facebook, and Google and how they reshaped modern commerce and technology.</p>
+                </div>
+            </section>
+
+            <section class="book-category">
+                <h2>Psychology &amp; Human Behavior</h2>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/You-Are-Not-So-Smart/dp/1592407366" target="_blank" rel="noopener noreferrer">You're Not So Smart</a></h3>
+                    <p class="book-author">by David McRaney</p>
+                    <p>A fascinating exploration of cognitive biases and self-delusion.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Why-Men-Dont-Listen-Women/dp/0767907310" target="_blank" rel="noopener noreferrer">Why Men Don't Listen and Women Can't Read Maps</a></h3>
+                    <p class="book-author">by Allan and Barbara Pease</p>
+                    <p>An insightful look at communication differences and human behavior.</p>
+                </div>
+            </section>
+
+            <section class="book-category">
+                <h2>Personal Development &amp; Philosophy</h2>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Subtle-Art-Not-Giving-Counterintuitive/dp/0062457713" target="_blank" rel="noopener noreferrer">The Subtle Art of Not Giving a F*ck</a></h3>
+                    <p class="book-author">by Mark Manson</p>
+                    <p>A counterintuitive approach to living a good life by focusing on fewer, more important things.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Emerge-Shobowale-Lukman-David/dp/1543956947" target="_blank" rel="noopener noreferrer">Emerge</a></h3>
+                    <p class="book-author">by Shobowale Lukman David</p>
+                    <p>Practical insights for overcoming challenges and achieving your potential.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Alchemist-Paulo-Coelho/dp/0062315005" target="_blank" rel="noopener noreferrer">The Alchemist</a></h3>
+                    <p class="book-author">by Paulo Coelho</p>
+                    <p>A timeless tale about pursuing your personal legend and finding purpose.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Secret-Letters-Monk-Sold-Ferrari/dp/0062514547" target="_blank" rel="noopener noreferrer">The Secret Letters of the Monk Who Sold His Ferrari</a></h3>
+                    <p class="book-author">by Robin Sharma</p>
+                    <p>Timeless principles for personal mastery and growth.</p>
+                </div>
+            </section>
+
+            <section class="book-category">
+                <h2>Data Science &amp; Critical Thinking</h2>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Factfulness-Reasons-World-Things-Better/dp/1250107814" target="_blank" rel="noopener noreferrer">Factfulness</a></h3>
+                    <p class="book-author">by Hans Rosling</p>
+                    <p>Ten reasons we're wrong about the world—and why systematic data-driven thinking matters.</p>
+                </div>
+            </section>
+
+            <section class="book-category">
+                <h2>Fiction, Politics &amp; History</h2>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Half-Yellow-Sun-Chimamanda-Adichie/dp/1400095204" target="_blank" rel="noopener noreferrer">Half of a Yellow Sun</a></h3>
+                    <p class="book-author">by Chimamanda Ngozi Adichie</p>
+                    <p>A powerful novel about the Nigerian Civil War, love, and survival in 1960s Nigeria.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/President-Missing-Novel-Bill-Clinton/dp/0316412694" target="_blank" rel="noopener noreferrer">The President Is Missing</a></h3>
+                    <p class="book-author">by James Patterson and Bill Clinton</p>
+                    <p>A political thriller of power, politics, and national security.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Unhinged-Insiders-Account-Trump-House/dp/1501179713" target="_blank" rel="noopener noreferrer">Unhinged</a></h3>
+                    <p class="book-author">by Omarosa Manigault Newman</p>
+                    <p>An insider's account of the Trump White House.</p>
+                </div>
+                <div class="book-item">
+                    <h3><a href="https://www.amazon.com/Nigeria-Exploring-Countries-Douglas-Phillips/dp/1422221490" target="_blank" rel="noopener noreferrer">Nigeria</a></h3>
+                    <p class="book-author">by Douglas A. Phillips</p>
+                    <p>An exploration of Nigeria's rich history, diverse cultures, and political landscape.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <span>© 2026 Mahbub Bello · United Kingdom</span>
+            <div class="footer-links">
+                <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/mahbub-bello" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a>
+                <a href="mailto:mahbubbello@gmail.com">Email</a>
             </div>
         </div>
-    </div>
+    </footer>
+
     <script src="script.js"></script>
 </body>
 </html>

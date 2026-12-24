@@ -3,135 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="post-title">Post - Mahbub Bello</title>
-    <meta name="description" id="post-description" content="Blog post by Mahbub Bello">
-    <meta name="keywords" id="post-keywords" content="Blog, AI, Technology">
+    <title id="post-title">Article - Mahbub Bello</title>
+    <meta name="description" id="post-description" content="Read this article on Mahbub Bello's blog.">
     <meta name="author" content="Mahbub Oyekunle Bello">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="article">
-    <meta property="og:url" id="og-url" content="">
-    <meta property="og:title" id="og-title" content="Post - Mahbub Bello">
-    <meta property="og:description" id="og-description" content="Blog post by Mahbub Bello">
-    <meta property="og:image" content="Smiling in the Sunlight.png">
+    <meta property="og:title" id="og-title" content="Article - Mahbub Bello">
+    <meta property="og:description" id="og-description" content="Read this article on Mahbub Bello's blog.">
+    <meta property="og:image" content="profile.webp">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" id="twitter-url" content="">
-    <meta property="twitter:title" id="twitter-title" content="Post - Mahbub Bello">
-    <meta property="twitter:description" id="twitter-description" content="Blog post by Mahbub Bello">
-    <meta property="twitter:image" content="Smiling in the Sunlight.png">
+    <meta property="twitter:title" id="twitter-title" content="Article - Mahbub Bello">
+    <meta property="twitter:description" id="twitter-description" content="Read this article on Mahbub Bello's blog.">
+    <meta property="twitter:image" content="profile.webp">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="Smiling in the Sunlight.png">
-
-    <!-- Fonts -->
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Syntax highlighting -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="post.css">
 </head>
 <body>
-    <div class="container">
-        <div class="sidebar">
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li><a href="blog.html">Blog</a></li>
-                <li><a href="books.html">Books</a></li>
-                <li><a href="quotes.html">Quotes</a></li>
-                <li><a href="bio.html">Bio</a></li>
-                <li><a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a></li>
-                <li><a href="mailto:mahbubbello@gmail.com">Email</a></li>
-            </ul>
+    <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Primary">
+            <a href="index.html" class="nav-brand">Mahbub Bello</a>
+            <div class="nav-right">
+                <ul id="nav-links" class="nav-links">
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="blog.html" class="active">Blog</a></li>
+                    <li><a href="books.html">Books</a></li>
+                    <li><a href="quotes.html">Quotes</a></li>
+                    <li><a href="bio.html">Bio</a></li>
+                </ul>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+                <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <div id="post-loading" class="blog-loading">
+            <div class="loading-spinner"></div>
+            <p>Loading article...</p>
         </div>
 
-        <div class="main-content">
-            <!-- Loading state -->
-            <div id="post-loading" class="post-loading">
-                <div class="loading-spinner"></div>
-                <p>Loading post...</p>
-            </div>
+        <div id="post-error" class="blog-error" style="display: none;">
+            <h2>Post Not Found</h2>
+            <p>The article you're looking for doesn't exist or could not be loaded.</p>
+            <a href="blog.html" class="btn-primary" style="margin-top: 1rem;">← Back to Blog</a>
+        </div>
 
-            <!-- Error state -->
-            <div id="post-error" class="post-error" style="display: none;">
-                <h2>Post Not Found</h2>
-                <p>The post you're looking for doesn't exist or has been removed.</p>
-                <a href="blog.html" class="btn btn-primary">← Back to Blog</a>
-            </div>
+        <div id="post-layout" class="post-layout" style="display: none;">
+            <aside id="post-toc" class="post-toc" style="display: none;" aria-label="Table of contents">
+                <div class="toc-inner">
+                    <h3>On this page</h3>
+                    <ul id="toc-list"></ul>
+                </div>
+            </aside>
 
-            <!-- Post content -->
-            <article id="post-content" class="post-article" style="display: none;">
+            <article id="post-content" class="post-article">
                 <header class="post-header">
                     <div class="post-breadcrumb">
                         <a href="blog.html">← Back to Blog</a>
                     </div>
-
                     <h1 id="article-title" class="post-title"></h1>
-
                     <div class="post-meta">
-                        <div class="post-meta-item">
-                            <span class="meta-label">Published</span>
-                            <span id="post-date" class="meta-value"></span>
-                        </div>
-                        <div class="post-meta-item">
-                            <span class="meta-label">Read time</span>
-                            <span id="post-read-time" class="meta-value"></span>
-                        </div>
-                        <div class="post-meta-item">
-                            <span class="meta-label">Category</span>
-                            <span id="post-category" class="meta-value"></span>
-                        </div>
+                        <span id="post-date"></span>
+                        <span>·</span>
+                        <span id="post-read-time"></span>
                     </div>
-
-                    <div id="post-excerpt" class="post-excerpt"></div>
+                    <p id="post-excerpt" class="post-excerpt"></p>
+                    <div id="post-tags" class="blog-post-tags"></div>
                 </header>
 
-                <div id="post-body" class="post-body">
-                    <!-- Post content will be rendered here -->
-                </div>
+                <div id="post-body" class="post-body"></div>
 
                 <footer class="post-footer">
-                    <div id="post-tags" class="post-tags">
-                        <!-- Tags will be rendered here -->
+                    <div class="post-share">
+                        <span>Share:</span>
+                        <a href="#" id="share-twitter" class="btn-secondary" target="_blank" rel="noopener noreferrer">Twitter</a>
+                        <a href="#" id="share-linkedin" class="btn-secondary" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <button id="copy-link" class="btn-secondary" type="button">Copy Link</button>
                     </div>
 
-                    <div class="post-actions">
-                        <div class="post-share">
-                            <span>Share this post:</span>
-                            <a href="#" id="share-twitter" class="share-btn" target="_blank" rel="noopener noreferrer">Twitter</a>
-                            <a href="#" id="share-linkedin" class="share-btn" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                            <button id="copy-link" class="share-btn">Copy Link</button>
-                        </div>
-
-                        <div class="post-edit">
-                            <a href="#" id="edit-post" class="btn btn-secondary">Edit Post</a>
-                        </div>
-                    </div>
-
-                    <div class="post-navigation">
-                        <a href="blog.html" class="btn btn-primary">← Back to All Posts</a>
-                    </div>
+                    <nav id="post-prev-next" class="post-prev-next" aria-label="Adjacent articles"></nav>
+                    <section id="related-posts" class="related-posts" style="display: none;"></section>
                 </footer>
             </article>
         </div>
-    </div>
+    </main>
 
-    <!-- Syntax highlighting JS -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <span>© 2026 Mahbub Bello · United Kingdom</span>
+            <div class="footer-links">
+                <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/mahbub-bello" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a>
+                <a href="mailto:mahbubbello@gmail.com">Email</a>
+            </div>
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-
-    <!-- Markdown Parser -->
     <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
-    <!-- DOMPurify for safe HTML -->
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.min.js"></script>
-
     <script src="script.js"></script>
     <script src="post-viewer.js"></script>
-    <script src="local-blog.js"></script>
 </body>
 </html>
