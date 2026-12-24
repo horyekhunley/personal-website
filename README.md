@@ -12,6 +12,7 @@ Built with pure static HTML, CSS, and vanilla JavaScript (zero build step) to ba
 - **Full-Featured Blog (`blog.html`):** Live search by title/topic/tag, topic filter pills, featured article highlight, and paginated article grid powered by `articles.json`.
 - **Enhanced Article Reader (`post.html`):** Reading progress bar, auto-generated Table of Contents, sanitized Markdown rendering (`marked` + `DOMPurify`), `Prism.js` syntax highlighting with copy-code buttons, Previous/Next navigation, related articles, and share links.
 - **Books, Quotes & Bio (`books.html`, `quotes.html`, `bio.html`):** Curated reading recommendations, quotes, and full education/experience overview.
+- **Blog CMS (`blog-editor.html`):** Authenticated post management backed by a Cloudflare Worker. Drafts stay in D1; publishing commits to `articles.json` and triggers GitHub Pages.
 
 ## Project Structure
 
@@ -30,6 +31,9 @@ Built with pure static HTML, CSS, and vanilla JavaScript (zero build step) to ba
 ├── local-blog.js       # Blog index search, topic filters & pagination
 ├── post-viewer.js      # Article rendering, TOC, progress bar & navigation
 ├── articles.json       # Exported Hashnode blog posts dataset
+├── cms.js              # Blog CMS interface
+├── cms-worker/         # Cloudflare Worker API and D1 migration
+├── CMS_SETUP.md        # CMS deployment and secret setup
 ├── profile.webp        # Optimized portrait image
 ├── favicon.png         # Optimized favicon
 ├── sitemap.xml         # SEO sitemap
@@ -45,3 +49,5 @@ python3 -m http.server 8080
 ```
 
 Then open `http://localhost:8080` in your browser.
+
+To configure the blog CMS API, follow [CMS_SETUP.md](CMS_SETUP.md). The CMS requires a Cloudflare Worker, a D1 database, and a GitHub fine-grained token with Contents read/write permission.
