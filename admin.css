@@ -63,9 +63,11 @@
 .login-form input[type="password"] {
     width: 100%;
     padding: var(--spacing-md);
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--border-color);
     border-radius: var(--radius-sm);
     font-size: var(--font-size-base);
+    color: var(--text-primary);
+    background: var(--bg-subtle);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -103,7 +105,7 @@
 
 .login-footer {
     padding-top: var(--spacing-lg);
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--border-color);
     font-size: 0.8rem;
     color: var(--text-muted);
 }
@@ -119,13 +121,13 @@
 .admin-dashboard {
     display: flex;
     min-height: 100vh;
-    background: #f8fafc;
+    background: var(--bg-page);
 }
 
 .admin-sidebar {
     width: 280px;
     background: var(--background-white);
-    border-right: 1px solid #e5e7eb;
+    border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -135,7 +137,7 @@
 
 .admin-logo {
     padding: var(--spacing-xl);
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     gap: var(--spacing-md);
@@ -201,7 +203,7 @@
 
 .admin-footer {
     padding: var(--spacing-lg) var(--spacing-xl);
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
@@ -217,7 +219,7 @@
 .admin-header {
     background: var(--background-white);
     padding: var(--spacing-lg) var(--spacing-xl);
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -244,6 +246,7 @@
     flex: 1;
     padding: var(--spacing-xl);
     overflow-y: auto;
+    background: var(--bg-page);
 }
 
 .admin-section {
@@ -415,7 +418,7 @@
     display: flex;
     gap: var(--spacing-xs);
     margin-bottom: var(--spacing-lg);
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .tab-btn {
@@ -714,11 +717,19 @@ input:checked + .toggle-slider:before {
 /* Form Elements */
 .form-select {
     padding: var(--spacing-sm);
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
-    background: var(--background-white);
+    background: var(--bg-surface);
     font-size: var(--font-size-base);
     color: var(--text-primary);
+}
+
+.admin-dashboard input:not([type="checkbox"]),
+.admin-dashboard textarea,
+.admin-dashboard select {
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-color: var(--border-color);
 }
 
 .form-select:focus {

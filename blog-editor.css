@@ -1,5 +1,53 @@
 /* Blog Editor Styles */
 
+/* The editor is a separate management screen, so give its legacy sidebar
+   and main panel the same centered, responsive shell as the public pages. */
+.container {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    width: min(100%, 1200px);
+    min-height: 100vh;
+    margin: 0 auto;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sidebar li + li {
+    margin-top: 0.25rem;
+}
+
+.sidebar a {
+    display: block;
+    padding: 0.55rem 0.7rem;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+}
+
+.sidebar a:hover {
+    color: var(--text-primary);
+    background: var(--bg-subtle);
+    text-decoration: none;
+}
+
+.main-content {
+    min-width: 0;
+    padding: 1.5rem 2rem 3rem;
+}
+
 .editor-header {
     display: flex;
     justify-content: space-between;
@@ -13,7 +61,7 @@
 
 .editor-header h1 {
     margin: 0;
-    color: var(--primary-dark);
+    color: var(--text-primary);
     font-size: 1.8rem;
     flex-shrink: 0;
 }
@@ -97,7 +145,7 @@
 
 .manager-header h2 {
     margin: 0;
-    color: var(--primary-dark);
+    color: var(--text-primary);
 }
 
 .manager-stats {
@@ -354,6 +402,32 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
+    .container {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        height: auto;
+        padding: 0.65rem 1rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .sidebar li + li {
+        margin-top: 0;
+    }
+
+    .main-content {
+        padding: 1rem 1.25rem 2rem;
+    }
+
     .editor-header {
         flex-direction: column;
         gap: var(--spacing-md);
@@ -403,6 +477,10 @@
 }
 
 @media (max-width: 480px) {
+    .main-content {
+        padding-inline: 1rem;
+    }
+
     .editor-actions {
         gap: var(--spacing-xs);
     }

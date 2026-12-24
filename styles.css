@@ -29,7 +29,18 @@
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
+    --radius-full: 999px;
     --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Compatibility tokens used by the editor and admin screens. */
+    --shadow-light: var(--shadow-sm);
+    --shadow-medium: var(--shadow-md);
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --transition-fast: var(--transition);
+    --font-size-base: 1rem;
+    --font-family: var(--font-sans);
 
     /* Legacy variable aliases for compatibility */
     --primary-color: var(--accent);
