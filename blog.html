@@ -4,96 +4,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog - Mahbub Bello</title>
-    <meta name="description" content="Blog posts by Mahbub Bello on AI, Machine Learning, Data Science, and Technology.">
-    <meta name="keywords" content="Blog, AI, Machine Learning, Data Science, Technology, Python">
+    <meta name="description" content="Articles by Mahbub Bello on AI, Machine Learning, Data Science, LLMs, and Software Engineering.">
+    <meta name="keywords" content="Blog, AI, Machine Learning, Data Science, LLM, Technology, Mahbub Bello">
     <meta name="author" content="Mahbub Oyekunle Bello">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="">
     <meta property="og:title" content="Blog - Mahbub Bello">
-    <meta property="og:description" content="Blog posts by Mahbub Bello on AI, Machine Learning, Data Science, and Technology.">
-    <meta property="og:image" content="Smiling in the Sunlight.png">
+    <meta property="og:description" content="Articles by Mahbub Bello on AI, Machine Learning, Data Science, and Technology.">
+    <meta property="og:image" content="profile.webp">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="">
     <meta property="twitter:title" content="Blog - Mahbub Bello">
-    <meta property="twitter:description" content="Blog posts by Mahbub Bello on AI, Machine Learning, Data Science, and Technology.">
-    <meta property="twitter:image" content="Smiling in the Sunlight.png">
+    <meta property="twitter:description" content="Articles by Mahbub Bello on AI, Machine Learning, Data Science, and Technology.">
+    <meta property="twitter:image" content="profile.webp">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="Smiling in the Sunlight.png">
-
-    <!-- Fonts -->
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="sidebar">
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li><a href="books.html">Books</a></li>
-                <li><a href="quotes.html">Quotes</a></li>
-                <li><a href="bio.html">Bio</a></li>
-                <li><a href="blog-editor.html">✏️ Write</a></li>
-                <li><a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a></li>
-                <li><a href="mailto:mahbubbello@gmail.com">Email</a></li>
-            </ul>
-        </div>
-        <div class="main-content">
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Primary">
+            <a href="index.html" class="nav-brand">Mahbub Bello</a>
+            <div class="nav-right">
+                <ul id="nav-links" class="nav-links">
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="blog.html" class="active">Blog</a></li>
+                    <li><a href="books.html">Books</a></li>
+                    <li><a href="quotes.html">Quotes</a></li>
+                    <li><a href="bio.html">Bio</a></li>
+                </ul>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+                <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
             <h1>Blog</h1>
-            <div class="blog-content">
-                <div class="blog-intro">
-                    <p>Welcome to my blog! Here I share thoughts on AI, machine learning, data science, and the intersection of technology with everyday life.</p>
-                    <p class="blog-source">Posts include both native content and articles from my <a href="https://mahbubbello.hashnode.dev/" target="_blank" rel="noopener noreferrer">Hashnode blog</a>.</p>
-                </div>
+            <p class="page-subtitle">Essays and technical notes on AI, machine learning, data platforms, and software engineering. Also mirrored from <a href="https://mahbubbello.hashnode.dev/" target="_blank" rel="noopener noreferrer">Hashnode</a>.</p>
+        </div>
 
-                <!-- Loading state -->
-                <div id="blog-loading" class="blog-loading">
-                    <div class="loading-spinner"></div>
-                    <p>Loading blog posts...</p>
-                </div>
+        <section class="blog-controls" aria-label="Filter blog posts">
+            <div class="blog-search-wrap">
+                <input id="blog-search" class="blog-search-input" type="search" placeholder="Search articles by title, topic, or tag..." aria-label="Search articles">
+            </div>
+            <div id="blog-tag-filters" class="blog-tag-filters" role="group" aria-label="Filter by tag"></div>
+        </section>
 
-                <!-- Error state -->
-                <div id="blog-error" class="blog-error" style="display: none;">
-                    <h3>Unable to load blog posts</h3>
-                    <p>Please visit my <a href="https://mahbubbello.hashnode.dev/" target="_blank" rel="noopener noreferrer">Hashnode blog</a> directly to read the latest posts.</p>
-                </div>
+        <div id="blog-loading" class="blog-loading">
+            <div class="loading-spinner"></div>
+            <p>Loading articles...</p>
+        </div>
 
-                <!-- Blog posts container -->
-                <div id="blog-posts" class="blog-posts" style="display: none;">
-                    <!-- Posts will be dynamically loaded here -->
-                </div>
+        <div id="blog-error" class="blog-error" style="display: none;">
+            <h3>Unable to load articles</h3>
+            <p>Please visit my <a href="https://mahbubbello.hashnode.dev/" target="_blank" rel="noopener noreferrer">Hashnode blog</a> directly or try again.</p>
+            <button id="blog-retry" class="btn-primary" type="button" style="margin-top: 1rem;">Try Again</button>
+        </div>
 
-                <!-- Fallback content -->
-                <div id="blog-fallback" class="blog-posts" style="display: none;">
-                    <article class="blog-post">
-                        <h2>Coming Soon: My First Post</h2>
-                        <p class="post-meta">Stay tuned for insights on LLM applications and AI platform development.</p>
-                        <p>I'm currently working on some exciting content about my journey in AI/ML engineering, lessons learned from building data platforms, and practical insights from working with large language models.</p>
-                    </article>
+        <div id="blog-empty" class="blog-empty" style="display: none;">
+            <h3>No matching articles</h3>
+            <p>Try a different search term or clear your active tag filter.</p>
+            <button id="blog-reset-filters" class="btn-secondary" type="button" style="margin-top: 1rem;">Reset filters</button>
+        </div>
 
-                    <div class="blog-placeholder">
-                        <h3>What to Expect</h3>
-                        <ul>
-                            <li>Technical deep-dives into AI/ML projects</li>
-                            <li>Lessons from building scalable data platforms</li>
-                            <li>Insights on LLM applications and fine-tuning</li>
-                            <li>Career reflections and industry observations</li>
-                            <li>Book reviews and learning resources</li>
-                        </ul>
-                    </div>
-                </div>
+        <section id="blog-featured" class="blog-featured" style="display: none;"></section>
+        <section id="blog-posts" class="posts-grid" style="display: none;"></section>
+
+        <div id="blog-load-more-wrap" class="blog-load-more-wrap" style="display: none;">
+            <button id="blog-load-more" class="btn-secondary" type="button">Load more articles</button>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <span>© 2026 Mahbub Bello · United Kingdom</span>
+            <div class="footer-links">
+                <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/mahbub-bello" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a>
+                <a href="mailto:mahbubbello@gmail.com">Email</a>
             </div>
         </div>
-    </div>
+    </footer>
+
     <script src="script.js"></script>
-    <script src="blog-manager.js"></script>
     <script src="local-blog.js"></script>
 </body>
 </html>

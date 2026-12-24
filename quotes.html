@@ -5,118 +5,119 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quotes - Mahbub Bello</title>
     <meta name="description" content="Inspiring quotes and thoughts collected by Mahbub Bello on technology, learning, and life.">
-    <meta name="keywords" content="Quotes, Inspiration, Technology, Learning, Wisdom, AI">
     <meta name="author" content="Mahbub Oyekunle Bello">
 
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="">
     <meta property="og:title" content="Quotes - Mahbub Bello">
     <meta property="og:description" content="Inspiring quotes and thoughts collected by Mahbub Bello on technology, learning, and life.">
-    <meta property="og:image" content="Smiling in the Sunlight.png">
+    <meta property="og:image" content="profile.webp">
 
-    <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="">
     <meta property="twitter:title" content="Quotes - Mahbub Bello">
     <meta property="twitter:description" content="Inspiring quotes and thoughts collected by Mahbub Bello on technology, learning, and life.">
-    <meta property="twitter:image" content="Smiling in the Sunlight.png">
+    <meta property="twitter:image" content="profile.webp">
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="Smiling in the Sunlight.png">
-
-    <!-- Fonts -->
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="container">
-        <div class="sidebar">
-            <ul>
-                <li><a href="index.html">Home</a></li>
-                <li><a href="blog.html">Blog</a></li>
-                <li><a href="books.html">Books</a></li>
-                <li><a href="bio.html">Bio</a></li>
-                <li><a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a></li>
-                <li><a href="mailto:mahbubbello@gmail.com">Email</a></li>
-            </ul>
-        </div>
-        <div class="main-content">
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Primary">
+            <a href="index.html" class="nav-brand">Mahbub Bello</a>
+            <div class="nav-right">
+                <ul id="nav-links" class="nav-links">
+                    <li><a href="projects.html">Projects</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="books.html">Books</a></li>
+                    <li><a href="quotes.html" class="active">Quotes</a></li>
+                    <li><a href="bio.html">Bio</a></li>
+                </ul>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
+                <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-container">
+        <div class="page-header">
             <h1>Quotes</h1>
-            <div class="quotes-content">
-                <div class="quotes-intro">
-                    <p>A collection of thoughts and quotes that have influenced my perspective on technology, learning, and life.</p>
+            <p class="page-subtitle">A collection of thoughts and quotes that have influenced my perspective on technology, learning, and life.</p>
+        </div>
+
+        <div class="quotes-content">
+            <section class="quote-category">
+                <h2>On Technology &amp; AI</h2>
+                <div class="quote-item">
+                    <blockquote>"The best way to predict the future is to invent it."</blockquote>
+                    <p class="quote-author">— Alan Kay</p>
                 </div>
-
-                <div class="quote-categories">
-                    <section class="quote-category">
-                        <h2>On Technology & AI</h2>
-                        <blockquote class="quote-item">
-                            <p>"The best way to predict the future is to invent it."</p>
-                            <cite>— Alan Kay</cite>
-                        </blockquote>
-
-                        <blockquote class="quote-item">
-                            <p>"Artificial intelligence is not a substitute for human intelligence; it is a tool to amplify human creativity and ingenuity."</p>
-                            <cite>— Fei-Fei Li</cite>
-                        </blockquote>
-
-                        <blockquote class="quote-item">
-                            <p>"The question of whether a computer can think is no more interesting than the question of whether a submarine can swim."</p>
-                            <cite>— Edsger W. Dijkstra</cite>
-                        </blockquote>
-                    </section>
-
-                    <section class="quote-category">
-                        <h2>On Learning & Growth</h2>
-                        <blockquote class="quote-item">
-                            <p>"The only way to make sense out of change is to plunge into it, move with it, and join the dance."</p>
-                            <cite>— Alan Watts</cite>
-                        </blockquote>
-
-                        <blockquote class="quote-item">
-                            <p>"In the beginner's mind there are many possibilities, but in the expert's mind there are few."</p>
-                            <cite>— Shunryu Suzuki</cite>
-                        </blockquote>
-
-                        <blockquote class="quote-item">
-                            <p>"The beautiful thing about learning is that no one can take it away from you."</p>
-                            <cite>— B.B. King</cite>
-                        </blockquote>
-                    </section>
-
-                    <section class="quote-category">
-                        <h2>On Problem Solving</h2>
-                        <blockquote class="quote-item">
-                            <p>"A problem well stated is a problem half solved."</p>
-                            <cite>— Charles Kettering</cite>
-                        </blockquote>
-
-                        <blockquote class="quote-item">
-                            <p>"The significant problems we face cannot be solved at the same level of thinking we were at when we created them."</p>
-                            <cite>— Albert Einstein</cite>
-                        </blockquote>
-                    </section>
-
-                    <section class="quote-category">
-                        <h2>Personal Reflections</h2>
-                        <blockquote class="quote-item">
-                            <p>"Every expert was once a beginner. Every pro was once an amateur. Every icon was once an unknown."</p>
-                            <cite>— Robin Sharma</cite>
-                        </blockquote>
-
-                        <blockquote class="quote-item">
-                            <p>"The journey of a thousand miles begins with one step."</p>
-                            <cite>— Lao Tzu</cite>
-                        </blockquote>
-                    </section>
+                <div class="quote-item">
+                    <blockquote>"Artificial intelligence is not a substitute for human intelligence; it is a tool to amplify human creativity and ingenuity."</blockquote>
+                    <p class="quote-author">— Fei-Fei Li</p>
                 </div>
+                <div class="quote-item">
+                    <blockquote>"The question of whether a computer can think is no more interesting than the question of whether a submarine can swim."</blockquote>
+                    <p class="quote-author">— Edsger W. Dijkstra</p>
+                </div>
+            </section>
+
+            <section class="quote-category">
+                <h2>On Learning &amp; Growth</h2>
+                <div class="quote-item">
+                    <blockquote>"The only way to make sense out of change is to plunge into it, move with it, and join the dance."</blockquote>
+                    <p class="quote-author">— Alan Watts</p>
+                </div>
+                <div class="quote-item">
+                    <blockquote>"In the beginner's mind there are many possibilities, but in the expert's mind there are few."</blockquote>
+                    <p class="quote-author">— Shunryu Suzuki</p>
+                </div>
+                <div class="quote-item">
+                    <blockquote>"The beautiful thing about learning is that no one can take it away from you."</blockquote>
+                    <p class="quote-author">— B.B. King</p>
+                </div>
+            </section>
+
+            <section class="quote-category">
+                <h2>On Problem Solving</h2>
+                <div class="quote-item">
+                    <blockquote>"A problem well stated is a problem half solved."</blockquote>
+                    <p class="quote-author">— Charles Kettering</p>
+                </div>
+                <div class="quote-item">
+                    <blockquote>"The significant problems we face cannot be solved at the same level of thinking we were at when we created them."</blockquote>
+                    <p class="quote-author">— Albert Einstein</p>
+                </div>
+            </section>
+
+            <section class="quote-category">
+                <h2>Personal Reflections</h2>
+                <div class="quote-item">
+                    <blockquote>"Every expert was once a beginner. Every pro was once an amateur. Every icon was once an unknown."</blockquote>
+                    <p class="quote-author">— Robin Sharma</p>
+                </div>
+                <div class="quote-item">
+                    <blockquote>"The journey of a thousand miles begins with one step."</blockquote>
+                    <p class="quote-author">— Lao Tzu</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <span>© 2026 Mahbub Bello · United Kingdom</span>
+            <div class="footer-links">
+                <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/in/mahbub-bello" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://www.twitter.com/mahbub_bello" target="_blank" rel="noopener noreferrer">Twitter</a>
+                <a href="mailto:mahbubbello@gmail.com">Email</a>
             </div>
         </div>
-    </div>
+    </footer>
+
     <script src="script.js"></script>
 </body>
 </html>
