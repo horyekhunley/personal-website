@@ -1,168 +1,47 @@
-# Mahbub Bello - Personal Website
+# Mahbub Bello — Personal Website & Blog
 
-A Paul Graham-inspired personal website showcasing Mahbub Oyekunle Bello's work as a Data Scientist and AI Engineer.
+Personal portfolio and blog for **Mahbub Oyekunle Bello**, Data Scientist & AI Engineer based in the United Kingdom.
 
-## 🚀 Features
+Built with pure static HTML, CSS, and vanilla JavaScript (zero build step) to balance AI/ML engineering project showcases with a full-featured technical blog and reading list.
 
-### ✅ Implemented Improvements
+## Features
 
-#### **Admin Dashboard System (New!)**
-- ✅ Complete admin panel with super user functionality
-- ✅ Secure authentication with session management
-- ✅ Real-time statistics and system monitoring
-- ✅ Content management and analytics dashboard
-- ✅ Backup and export capabilities
-- ✅ Developer tools and performance testing
-- ✅ Responsive design for all devices
+- **Responsive Top Navigation & Light/Dark Theme:** Sticky navigation bar with mobile menu support and persistent Light/Dark mode (`localStorage` + `prefers-color-scheme`).
+- **Balanced Homepage (`index.html`):** Hero introduction, Featured AI/ML Projects, dynamically loaded Latest Articles from `articles.json`, and links to Books, Quotes, and Bio.
+- **Projects Showcase (`projects.html`):** Highlights open-source work in AI/ML, LLMs, Python, JavaScript, and Rust.
+- **Full-Featured Blog (`blog.html`):** Live search by title/topic/tag, topic filter pills, featured article highlight, and paginated article grid powered by `articles.json`.
+- **Enhanced Article Reader (`post.html`):** Reading progress bar, auto-generated Table of Contents, sanitized Markdown rendering (`marked` + `DOMPurify`), `Prism.js` syntax highlighting with copy-code buttons, Previous/Next navigation, related articles, and share links.
+- **Books, Quotes & Bio (`books.html`, `quotes.html`, `bio.html`):** Curated reading recommendations, quotes, and full education/experience overview.
 
-#### **Native Blog System**
-- ✅ Complete blog management system with rich markdown editor
-- ✅ Draft and published post management
-- ✅ Categories, tags, and SEO optimization
-- ✅ Individual post pages with social sharing
-- ✅ Local storage with export functionality
-- ✅ Syntax highlighting for code blocks
-- ✅ Responsive design for all devices
+## Project Structure
 
-#### **Immediate Fixes**
-- ✅ Fixed broken image reference (`Smiling-in-the-Sunlight.png` → `Smiling in the Sunlight.png`)
-- ✅ Replaced placeholder image with actual `walkman.jpg`
-- ✅ Populated bio section with professional summary from resume
-- ✅ Added consistent navigation across all pages
-
-#### **Content & Structure**
-- ✅ Added comprehensive meta tags for SEO (title, description, keywords)
-- ✅ Implemented Open Graph and Twitter Card meta tags
-- ✅ Added proper favicon and web fonts (Inter)
-- ✅ Improved accessibility with proper alt text and focus states
-- ✅ Created content for all pages (Blog, Books, Bio, Quotes)
-
-#### **Design & UX Enhancements**
-- ✅ Implemented CSS custom properties for consistent theming
-- ✅ Added smooth animations and hover effects
-- ✅ Enhanced typography with Google Fonts
-- ✅ Improved responsive design for mobile devices
-- ✅ Added loading states and transitions
-
-#### **Technical Improvements**
-- ✅ Enhanced JavaScript with smooth scrolling and animations
-- ✅ Added lazy loading support for images
-- ✅ Implemented keyboard navigation shortcuts
-- ✅ Added error handling for images
-- ✅ Created 404 error page
-- ✅ Added sitemap.xml and robots.txt for SEO
-- ✅ Implemented accessibility features (reduced motion support)
-
-#### **Blog Integration**
-- ✅ Hashnode blog integration for external posts
-- ✅ Native blog system for local content creation
-- ✅ Dual-mode blog display (native + external)
-- ✅ Rich markdown editor with live preview
-
-## 📁 File Structure
-
-```
-├── index.html          # Homepage with bio and links
-├── blog.html           # Blog page with dual-mode display
-├── blog-editor.html    # Rich markdown blog editor
-├── post.html           # Individual post viewer
-├── admin.html          # Admin dashboard with super user functionality
-├── books.html          # Book recommendations
-├── bio.html            # Detailed biography
-├── quotes.html         # Inspirational quotes collection
-├── 404.html            # Custom error page
-├── styles.css          # Enhanced CSS with custom properties
-├── blog-editor.css     # Blog editor styling
-├── post.css            # Individual post styling
-├── admin.css           # Admin dashboard styling
-├── script.js           # Interactive JavaScript features
-├── blog-manager.js     # Native blog management system
-├── post-viewer.js      # Post rendering and display
-├── admin-system.js     # Admin dashboard functionality
-├── hashnode-blog.js    # Hashnode integration
-├── generate_blog_posts.py   # Python blog generator
-├── generate_blog_posts.js   # Node.js blog generator
+```text
+├── index.html          # Homepage (Hero, Featured Projects, Latest Articles)
+├── projects.html       # Open-source projects showcase
+├── blog.html           # Searchable & filterable blog index
+├── post.html           # Article reader with progress bar, TOC & code copy
+├── books.html          # Curated reading list
+├── quotes.html         # Collected quotes
+├── bio.html            # Biography, education & experience
+├── 404.html            # Custom 404 page
+├── styles.css          # Design system, Light/Dark themes & layout styles
+├── post.css            # Article reader, TOC & code block styles
+├── script.js           # Theme toggle, mobile nav & homepage article preview
+├── local-blog.js       # Blog index search, topic filters & pagination
+├── post-viewer.js      # Article rendering, TOC, progress bar & navigation
+├── articles.json       # Exported Hashnode blog posts dataset
+├── profile.webp        # Optimized portrait image
+├── favicon.png         # Optimized favicon
 ├── sitemap.xml         # SEO sitemap
-├── robots.txt          # Search engine directives
-├── resume.md           # Original resume content
-├── Smiling in the Sunlight.png  # Profile image
-├── walkman.jpg         # Featured image
-├── HASHNODE_INTEGRATION.md  # Blog integration guide
-└── README.md           # This file
+└── robots.txt          # Search engine directives
 ```
 
-## 🎨 Design System
+## Local Preview
 
-### Color Palette
-- **Primary**: `#6a4fb6` (Purple)
-- **Primary Dark**: `#3d2c7a`
-- **Primary Light**: `#e6e0f7`
-- **Accent Yellow**: `#ffe066`
-- **Background**: `#f7f7fa`
+Serve the directory with any static HTTP server:
 
-### Typography
-- **Font Family**: Inter (Google Fonts)
-- **Weights**: 400, 500, 600, 700
+```bash
+python3 -m http.server 8080
+```
 
-### Spacing System
-- Uses CSS custom properties for consistent spacing
-- Responsive design with mobile-first approach
-
-## 🚀 Performance Features
-
-- **Lazy Loading**: Images load as they come into view
-- **Preloading**: Critical pages are prefetched
-- **Optimized Fonts**: Preconnect to Google Fonts
-- **Smooth Animations**: Respects user's motion preferences
-- **Error Handling**: Graceful fallbacks for failed resources
-
-## 📱 Responsive Design
-
-- **Desktop**: Full sidebar navigation
-- **Tablet**: Horizontal navigation bar
-- **Mobile**: Compact navigation with optimized spacing
-
-## ♿ Accessibility
-
-- **Focus Management**: Visible focus indicators
-- **Keyboard Navigation**: Alt+H (Home), Alt+B (Blog)
-- **Reduced Motion**: Respects `prefers-reduced-motion`
-- **Semantic HTML**: Proper heading hierarchy and landmarks
-- **Alt Text**: Descriptive image alternatives
-
-## 🔧 Browser Support
-
-- Modern browsers (Chrome, Firefox, Safari, Edge)
-- Progressive enhancement for older browsers
-- Graceful degradation of JavaScript features
-
-## 📈 SEO Optimization
-
-- **Meta Tags**: Comprehensive meta information
-- **Structured Data**: Semantic HTML structure
-- **Sitemap**: XML sitemap for search engines
-- **Robots.txt**: Search engine directives
-- **Open Graph**: Social media sharing optimization
-
-## 🚀 Getting Started
-
-1. Clone or download the repository
-2. Open `index.html` in a web browser
-3. For development, use a local server (e.g., Live Server in VS Code)
-
-## 🔮 Future Enhancements
-
-- Add blog post functionality with markdown support
-- Implement dark mode toggle
-- Add contact form with backend integration
-- Include project portfolio section
-- Add analytics integration
-- Implement search functionality
-
-## 📝 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-Built with ❤️ by Mahbub Oyekunle Bello
+Then open `http://localhost:8080` in your browser.

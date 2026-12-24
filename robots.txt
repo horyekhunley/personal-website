@@ -1,12 +1,7 @@
 User-agent: *
 Allow: /
 
-# TODO: Replace with your live domain before enabling Sitemap
-# Sitemap: https://yourdomain.com/sitemap.xml
-
-# Disallow specific files if needed
-# Disallow: /private/
-# Disallow: /temp/
+Sitemap: https://horyekhunley.github.io/personal-website/sitemap.xml
 
 # Allow all major search engines
 User-agent: Googlebot
