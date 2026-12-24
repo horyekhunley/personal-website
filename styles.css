@@ -379,6 +379,14 @@ a:hover {
     font-size: 1.05rem;
     margin: 0;
     line-height: 1.35;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.project-lang {
+    flex-shrink: 0;
 }
 
 .project-header a {
