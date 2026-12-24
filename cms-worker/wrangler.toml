@@ -1,0 +1,19 @@
+name = "mahbub-blog-cms"
+main = "src/index.js"
+compatibility_date = "2026-12-24"
+workers_dev = true
+
+[vars]
+CMS_REPO_OWNER = "horyekhunley"
+CMS_REPO_NAME = "personal-website"
+CMS_BRANCH = "main"
+CMS_ALLOWED_ORIGINS = "https://horyekhunley.github.io,http://localhost:8765,http://127.0.0.1:8765"
+
+[[d1_databases]]
+binding = "CMS_DB"
+database_name = "mahbub-blog-cms"
+database_id = "9884a083-c4cb-4947-a2eb-8736d4d94873"
+migrations_dir = "migrations"
+
+[secrets]
+required = ["CMS_PASSWORD", "CMS_SESSION_SECRET", "GITHUB_TOKEN"]
