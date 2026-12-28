@@ -956,3 +956,31 @@ a:hover {
     .project-card { transition: none; }
     .project-carousel .projects-grid { scroll-behavior: auto; }
 }
+
+/* Compact thumbnails on the homepage keep featured cards easy to scan. */
+.featured-projects .project-card {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    align-items: start;
+    gap: 0.75rem;
+    padding: 1rem;
+}
+.featured-projects .project-thumbnail {
+    width: 60px;
+    height: 60px;
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+}
+.featured-projects .project-header {
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+    min-width: 0;
+}
+.featured-projects .project-card > p {
+    grid-column: 1 / -1;
+}
