@@ -89,3 +89,33 @@ function escapeHtml(str) {
     div.textContent = str || '';
     return div.innerHTML;
 }
+
+// Native scrolling keeps touch, trackpad and keyboard navigation available.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-project-carousel]').forEach(carousel => {
+        const track = carousel.querySelector('.projects-grid');
+        const controls = carousel.querySelector('.carousel-controls');
+        const previous = carousel.querySelector('.carousel-prev');
+        const next = carousel.querySelector('.carousel-next');
+        if (!track || !controls || !previous || !next) return;
+
+        const update = () => {
+            const max = track.scrollWidth - track.clientWidth;
+            controls.hidden = max <= 1;
+            previous.disabled = track.scrollLeft <= 1;
+            next.disabled = track.scrollLeft >= max - 1;
+        };
+        const move = direction => {
+            const card = track.querySelector('.project-card');
+            if (!card) return;
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            track.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: reducedMotion ? 'auto' : 'smooth' });
+        };
+        previous.addEventListener('click', () => move(-1));
+        next.addEventListener('click', () => move(1));
+        track.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    });
+});
