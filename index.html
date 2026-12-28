@@ -29,7 +29,7 @@
 <body>
     <header class="site-header">
         <nav class="nav-container" aria-label="Primary">
-            <a href="index.html" class="nav-brand">Mahbub Bello</a>
+            <a href="index.html" class="nav-brand"><img src="assets/portrait-logo.webp" alt="" width="36" height="36"> <span>Mahbub Bello</span></a>
             <div class="nav-right">
                 <ul id="nav-links" class="nav-links">
                     <li><a href="projects.html">Projects</a></li>
@@ -59,7 +59,32 @@
                     <a href="https://github.com/horyekhunley" class="btn-secondary" target="_blank" rel="noopener noreferrer">GitHub</a>
                     <a href="https://www.linkedin.com/in/mahbub-bello" class="btn-secondary" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     <a href="mailto:mahbubbello@gmail.com" class="btn-secondary">Email</a>
+
+                <article class="project-card">
+                <img class="project-thumbnail" src="assets/projects/finetuning_tiny_llama.svg" alt="" width="320" height="160" loading="lazy">
+                    <div class="project-header">
+                    <h3><a href="https://github.com/horyekhunley/finetuning_tiny_llama" target="_blank" rel="noopener noreferrer">finetuning_tiny_llama</a></h3>
+                    <span class="project-lang">Python</span>
                 </div>
+                <p>LoRA instruction tuning for TinyLlama with grouped data splits, held-out evaluation and adapter inference.</p>
+            </article>
+                <article class="project-card">
+                <img class="project-thumbnail" src="assets/projects/census-data-analysis.svg" alt="" width="320" height="160" loading="lazy">
+                    <div class="project-header">
+                    <h3><a href="https://github.com/horyekhunley/census-data-analysis" target="_blank" rel="noopener noreferrer">census-data-analysis</a></h3>
+                    <span class="project-lang">Python</span>
+                </div>
+                <p>Python and SQL workflow for exploring age distributions and group comparisons, with a Streamlit dashboard and synthetic demo data.</p>
+            </article>
+                <article class="project-card">
+                <img class="project-thumbnail" src="assets/projects/euros_stream.svg" alt="" width="320" height="160" loading="lazy">
+                    <div class="project-header">
+                    <h3><a href="https://github.com/horyekhunley/euros_stream" target="_blank" rel="noopener noreferrer">euros_stream</a></h3>
+                    <span class="project-lang">Python</span>
+                </div>
+                <p>Interactive Euro 2024 shot map and expected goals dashboard with team and player finishing comparisons.</p>
+            </article>
+            </div>
             </div>
         </section>
 
@@ -68,8 +93,14 @@
                 <h2 id="featured-projects-heading">Featured Projects</h2>
                 <a href="projects.html" class="section-link">All projects →</a>
             </div>
-            <div class="projects-grid">
+            <div class="project-carousel" data-project-carousel>
+            <div class="carousel-controls" hidden>
+                <button type="button" class="carousel-prev" aria-label="Previous projects">←</button>
+                <button type="button" class="carousel-next" aria-label="Next projects">→</button>
+            </div>
+            <div class="projects-grid" tabindex="0" aria-label="Scrollable projects">
                 <article class="project-card">
+                    <img class="project-thumbnail" src="assets/projects/road-risk-explorer.svg" alt="" width="320" height="160" loading="lazy">
                     <div class="project-header">
                         <h3><a href="https://github.com/horyekhunley/road-risk-explorer" target="_blank" rel="noopener noreferrer">road-risk-explorer</a></h3>
                         <span class="project-lang">Python</span>
@@ -77,6 +108,7 @@
                     <p>Exploratory data science and road risk modeling project built in Python.</p>
                 </article>
                 <article class="project-card">
+                    <img class="project-thumbnail" src="assets/projects/crag.svg" alt="" width="320" height="160" loading="lazy">
                     <div class="project-header">
                         <h3><a href="https://github.com/horyekhunley/crag" target="_blank" rel="noopener noreferrer">crag</a></h3>
                         <span class="project-lang">Python</span>
@@ -84,12 +116,14 @@
                     <p>LangGraph RAG pipeline that grades retrieved evidence and uses web search when local context is insufficient.</p>
                 </article>
                 <article class="project-card">
+                    <img class="project-thumbnail" src="assets/projects/spring-rest-postgres.svg" alt="" width="320" height="160" loading="lazy">
                     <div class="project-header">
                         <h3><a href="https://github.com/horyekhunley/spring-rest-postgres" target="_blank" rel="noopener noreferrer">spring-rest-postgres</a></h3>
                         <span class="project-lang">Java</span>
                     </div>
                     <p>Spring Boot and PostgreSQL API with database migrations and activity reporting.</p>
                 </article>
+            </div>
             </div>
         </section>
 

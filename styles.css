@@ -875,3 +875,84 @@ a:hover {
         text-align: center;
     }
 }
+
+/* Portrait wordmark and illustrated portfolio cards */
+.nav-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
+}
+.project-thumbnail {
+    display: block;
+    width: calc(100% + 2.7rem);
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    margin: -1.35rem -1.35rem 1.1rem;
+    border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
+}
+.project-card { min-width: 0; }
+.project-carousel { min-width: 0; }
+.project-carousel .projects-grid {
+    display: flex;
+    gap: 1.15rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 0.25rem 0 0.85rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+}
+.project-carousel .project-card {
+    flex: 0 0 calc((100% - 2.3rem) / 3);
+    scroll-snap-align: start;
+}
+.carousel-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+.carousel-controls[hidden] { display: none; }
+.carousel-controls button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+}
+.carousel-controls button:disabled { opacity: .4; cursor: default; }
+.carousel-controls button:enabled:hover { border-color: var(--accent); color: var(--accent); }
+.project-carousel .projects-grid:focus-visible,
+.carousel-controls button:focus-visible,
+.nav-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.book-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.15rem;
+    border-radius: var(--radius-sm);
+}
+.book-thumbnail {
+    width: 68px;
+    height: auto;
+    flex: 0 0 68px;
+    border-radius: 3px;
+    box-shadow: var(--shadow-md);
+}
+.book-details { min-width: 0; }
+.book-details > p:last-child { margin-bottom: 0; }
+@media (max-width: 850px) {
+    .project-carousel .project-card { flex-basis: calc((100% - 1.15rem) / 2); }
+}
+@media (max-width: 560px) {
+    .project-carousel .project-card { flex-basis: 88%; }
+    .book-thumbnail { width: 54px; flex-basis: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .project-card { transition: none; }
+    .project-carousel .projects-grid { scroll-behavior: auto; }
+}
