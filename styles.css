@@ -984,3 +984,52 @@ a:hover {
 .featured-projects .project-card > p {
     grid-column: 1 / -1;
 }
+
+/* Motion is opt-in so all content remains visible without JavaScript. */
+@keyframes hero-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .hero-avatar {
+        animation: hero-enter 550ms ease-out both;
+    }
+    .hero-content > * {
+        animation: hero-enter 500ms ease-out both;
+    }
+    .hero-content > :nth-child(1) { animation-delay: 60ms; }
+    .hero-content > :nth-child(2) { animation-delay: 120ms; }
+    .hero-content > :nth-child(3) { animation-delay: 180ms; }
+    .hero-content > :nth-child(4) { animation-delay: 240ms; }
+
+    .motion-reveal {
+        transition: opacity 450ms ease-out, transform 450ms ease-out;
+    }
+    .motion-reveal[data-motion-pending] {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    .nav-brand img, .project-thumbnail {
+        transition: transform 220ms ease, filter 220ms ease;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .nav-brand:hover img { transform: rotate(-5deg) scale(1.05); }
+    .project-card:hover .project-thumbnail { filter: brightness(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .project-card, .btn, .btn-primary, .btn-secondary {
+        transition: none;
+    }
+    .project-card:hover, .btn-primary:hover, .btn-secondary:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .motion-reveal:focus-within { transition: none; }
+}

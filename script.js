@@ -119,3 +119,60 @@ document.addEventListener('DOMContentLoaded', () => {
         update();
     });
 });
+
+// Reveal sections as they enter the viewport. Keep content visible when
+// observation is unavailable or the visitor requests reduced motion.
+document.addEventListener('DOMContentLoaded', () => {
+    if (!('IntersectionObserver' in window) || !window.matchMedia) return;
+
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sections = [...document.querySelectorAll(
+        '.section-block, .book-category, .quote-category, .bio-section'
+    )];
+    if (!sections.length) return;
+
+    const reveal = element => {
+        element.removeAttribute('data-motion-pending');
+        observer.unobserve(element);
+    };
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) reveal(entry.target);
+        });
+    }, { rootMargin: '0px 0px -24px 0px', threshold: 0 });
+
+    const observeBelowFold = () => {
+        if (motionPreference.matches) return;
+        sections.forEach(section => {
+            // Leave initially visible sections and keyboard focus untouched.
+            if (section.getBoundingClientRect().top < window.innerHeight + 24 ||
+                section.contains(document.activeElement)) return;
+            section.classList.add('motion-reveal');
+            section.setAttribute('data-motion-pending', '');
+            observer.observe(section);
+        });
+    };
+
+    document.addEventListener('focusin', event => {
+        const section = event.target.closest('[data-motion-pending]');
+        if (section) reveal(section);
+    });
+
+    const handleMotionChange = () => {
+        if (motionPreference.matches) {
+            sections.forEach(section => {
+                section.removeAttribute('data-motion-pending');
+                section.classList.remove('motion-reveal');
+            });
+            observer.disconnect();
+        } else {
+            observeBelowFold();
+        }
+    };
+    if (motionPreference.addEventListener) {
+        motionPreference.addEventListener('change', handleMotionChange);
+    } else if (motionPreference.addListener) {
+        motionPreference.addListener(handleMotionChange);
+    }
+    observeBelowFold();
+});
