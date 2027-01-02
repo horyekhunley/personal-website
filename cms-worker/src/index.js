@@ -1,6 +1,20 @@
 const API_VERSION = '2026-03-10';
 const SESSION_SECONDS = 8 * 60 * 60;
 const MAX_BODY_BYTES = 1_500_000;
+const MAX_IMAGE_BYTES = 5_000_000;
+const IMAGE_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|webp|gif)$/;
+const ALLOWED_IMAGE_TYPES = new Map([
+    ['image/png', 'png'],
+    ['image/jpeg', 'jpg'],
+    ['image/webp', 'webp'],
+    ['image/gif', 'gif']
+]);
+const EXT_TO_CONTENT_TYPE = new Map([
+    ['png', 'image/png'],
+    ['jpg', 'image/jpeg'],
+    ['webp', 'image/webp'],
+    ['gif', 'image/gif']
+]);
 
 export default {
     async fetch(request, env) {
@@ -23,6 +37,11 @@ export default {
             const url = new URL(request.url);
             if (url.pathname === '/api/health' && request.method === 'GET') {
                 return json({ ok: true, service: 'blog-cms-api' }, 200, corsHeaders);
+            }
+
+            const imageMatch = url.pathname.match(/^\/api\/images\/([^/]+)$/);
+            if (imageMatch && (request.method === 'GET' || request.method === 'HEAD')) {
+                return await serveImage(request, env, imageMatch[1], corsHeaders);
             }
 
             if (url.pathname === '/api/session' && request.method === 'POST') {
@@ -81,6 +100,16 @@ export default {
             if (postMatch && request.method === 'DELETE') {
                 const id = decodePostId(postMatch[1]);
                 const deleted = await deletePost(env, id);
+                return json(deleted, 200, corsHeaders);
+            }
+
+            if (url.pathname === '/api/images' && request.method === 'POST') {
+                const uploaded = await uploadImage(request, env, url.origin);
+                return json(uploaded, 201, corsHeaders);
+            }
+
+            if (imageMatch && request.method === 'DELETE') {
+                const deleted = await deleteImage(env, imageMatch[1]);
                 return json(deleted, 200, corsHeaders);
             }
 
@@ -405,5 +434,100 @@ async function deletePost(env, id) {
     }
     await env.CMS_DB.prepare('DELETE FROM cms_drafts WHERE post_id = ?').bind(id).run();
     return { deleted: true, commitUrl };
+}
+
+function validateImageKey(raw) {
+    let key;
+    try {
+        key = decodeURIComponent(raw);
+    } catch {
+        throw httpError(400, 'Invalid image key.');
+    }
+    if (!IMAGE_KEY_PATTERN.test(key)) throw httpError(400, 'Invalid image key.');
+    return key;
+}
+
+function detectImageType(bytes) {
+    if (bytes.length >= 8 &&
+        bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47 &&
+        bytes[4] === 0x0D && bytes[5] === 0x0A && bytes[6] === 0x1A && bytes[7] === 0x0A) {
+        return 'image/png';
+    }
+    if (bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) {
+        return 'image/jpeg';
+    }
+    if (bytes.length >= 6 &&
+        bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38 &&
+        (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61) {
+        return 'image/gif';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+        bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) {
+        return 'image/webp';
+    }
+    return null;
+}
+
+async function uploadImage(request, env, origin) {
+    if (!env.CMS_IMAGES) throw new Error('CMS_IMAGES R2 bucket is not configured.');
+    const declaredType = (request.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
+    if (!ALLOWED_IMAGE_TYPES.has(declaredType)) {
+        throw httpError(415, 'Only PNG, JPEG, WebP, and GIF images are supported.');
+    }
+
+    const contentLength = request.headers.get('Content-Length');
+    if (contentLength !== null && Number(contentLength) > MAX_IMAGE_BYTES) {
+        throw httpError(413, 'Images must be 5 MB or smaller.');
+    }
+
+    const bytes = await readRequestBytesWithLimit(request, MAX_IMAGE_BYTES);
+    if (!bytes.byteLength) throw httpError(400, 'Image file is empty.');
+
+    const detectedType = detectImageType(bytes);
+    if (!detectedType || detectedType !== declaredType) {
+        throw httpError(415, 'The uploaded file does not match the declared image format.');
+    }
+
+    const ext = ALLOWED_IMAGE_TYPES.get(detectedType);
+    const key = `${crypto.randomUUID()}.${ext}`;
+    await env.CMS_IMAGES.put(key, bytes, {
+        httpMetadata: {
+            contentType: detectedType,
+            cacheControl: 'public, max-age=31536000, immutable'
+        }
+    });
+
+    const mediaBase = (env.CMS_MEDIA_BASE_URL || '').trim().replace(/\/+$/, '');
+    const publicUrl = mediaBase ? `${mediaBase}/${key}` : `${origin}/api/images/${key}`;
+    return { key, url: publicUrl, contentType: detectedType, size: bytes.byteLength };
+}
+
+async function serveImage(request, env, rawKey, corsHeaders) {
+    if (!env.CMS_IMAGES) throw new Error('CMS_IMAGES R2 bucket is not configured.');
+    const key = validateImageKey(rawKey);
+    const object = await env.CMS_IMAGES.get(key);
+    if (!object) return json({ error: 'Image not found.' }, 404, corsHeaders);
+
+    const ext = key.split('.').pop();
+    const headers = {
+        ...corsHeaders,
+        'Content-Type': object.httpMetadata?.contentType || EXT_TO_CONTENT_TYPE.get(ext) || 'application/octet-stream',
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'X-Content-Type-Options': 'nosniff'
+    };
+    if (object.httpEtag) headers.ETag = object.httpEtag;
+
+    if (object.httpEtag && request.headers.get('If-None-Match') === object.httpEtag) {
+        return new Response(null, { status: 304, headers });
+    }
+    return new Response(request.method === 'HEAD' ? null : object.body, { status: 200, headers });
+}
+
+async function deleteImage(env, rawKey) {
+    if (!env.CMS_IMAGES) throw new Error('CMS_IMAGES R2 bucket is not configured.');
+    const key = validateImageKey(rawKey);
+    await env.CMS_IMAGES.delete(key);
+    return { deleted: true, key };
 }
 

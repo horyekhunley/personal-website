@@ -8,11 +8,68 @@
     let editor = null;
     let original = '';
     let baseline = '';
+    let authHandler = { getToken: () => '', onAuthExpired: () => {}, onStatus: () => {} };
+    const MAX_IMAGE_BYTES = 5_000_000;
+    const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
     const isHtml = text => /^\s*<(?:p|div|h[1-6]|article|pre|blockquote|ul|ol|table|img)\b/i.test(text);
     const escape = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function showError(message) {
         error.textContent = message;
         error.hidden = !message;
+    }
+    function setAuthHandler(handler) {
+        if (handler && typeof handler === 'object') {
+            authHandler = { ...authHandler, ...handler };
+        }
+    }
+    async function uploadImageBlob(blob, callback) {
+        const apiBase = (window.CMS_API_BASE || '').replace(/\/$/, '');
+        const token = authHandler.getToken();
+        if (!apiBase) {
+            showError('CMS API URL is not configured.');
+            return;
+        }
+        if (!token) {
+            showError('Sign in before uploading images.');
+            return;
+        }
+        const type = (blob?.type || '').toLowerCase();
+        if (!ALLOWED_IMAGE_TYPES.has(type)) {
+            showError('Only PNG, JPEG, WebP, and GIF images can be uploaded.');
+            return;
+        }
+        if (blob.size > MAX_IMAGE_BYTES) {
+            showError('Images must be 5 MB or smaller.');
+            return;
+        }
+        const defaultAlt = (blob.name || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Image';
+        showError('');
+        authHandler.onStatus('Uploading image…');
+        try {
+            const response = await fetch(`${apiBase}/api/images`, {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': type
+                },
+                body: blob
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                if (response.status === 401) {
+                    authHandler.onAuthExpired(data.error || 'Your CMS session expired. Sign in again.');
+                }
+                throw new Error(data.error || `Image upload failed (${response.status}).`);
+            }
+            if (!data.url) throw new Error('Image upload did not return a URL.');
+            const altInput = window.prompt('Alt text for this image (optional):', defaultAlt);
+            const altText = (altInput === null ? defaultAlt : altInput).trim() || 'Image';
+            callback(data.url, altText);
+            authHandler.onStatus('Image uploaded.');
+        } catch (err) {
+            showError(err.message || 'Image upload failed.');
+            authHandler.onStatus(err.message || 'Image upload failed.', true);
+        }
     }
     try {
         if (!window.toastui?.Editor) throw new Error('Editor unavailable');
@@ -21,9 +78,8 @@
             previewStyle: 'vertical', usageStatistics: false,
             placeholder: 'Start writing your article…',
             hooks: {
-                addImageBlobHook: (_blob, callback) => {
-                    const url = window.prompt('Enter a public HTTPS image URL');
-                    if (url && /^https:\/\//i.test(url)) callback(url, 'Image');
+                addImageBlobHook: (blob, callback) => {
+                    uploadImageBlob(blob, callback);
                     return false;
                 }
             }
@@ -90,5 +146,5 @@
     byId('cms-preview').addEventListener('click', preview);
     byId('cms-preview-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => { frame.srcdoc = ''; });
-    window.CMSVisual = { setContent, getContent, hasContent };
+    window.CMSVisual = { setContent, getContent, hasContent, setAuthHandler };
 })();

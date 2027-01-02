@@ -15,5 +15,9 @@ database_name = "mahbub-blog-cms"
 database_id = "9884a083-c4cb-4947-a2eb-8736d4d94873"
 migrations_dir = "migrations"
 
+[[r2_buckets]]
+binding = "CMS_IMAGES"
+bucket_name = "mahbub-blog-images"
+
 [secrets]
 required = ["CMS_PASSWORD", "CMS_SESSION_SECRET", "GITHUB_TOKEN"]

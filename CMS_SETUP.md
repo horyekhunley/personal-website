@@ -32,7 +32,19 @@ npx wrangler deploy
 
 Wrangler will print the deployed `workers.dev` URL. Cloudflare documents Worker secrets in its [secrets guide](https://developers.cloudflare.com/workers/configuration/secrets/).
 
-## 3. Connect the website
+## 3. Create the R2 bucket for blog images
+
+The Worker stores uploaded PNG, JPEG, WebP, and GIF images (up to 5 MB each) in Cloudflare R2 via the `CMS_IMAGES` binding in `cms-worker/wrangler.toml`:
+
+```bash
+npx wrangler r2 bucket create mahbub-blog-images
+```
+
+By default, uploaded images are served directly from the Worker's public `GET /api/images/<key>` route with immutable caching, so they work immediately in both draft previews and published posts with no extra DNS setup.
+
+*(Optional)* If you later attach a custom domain (such as `https://media.mahbubbello.com`) to the R2 bucket, set `CMS_MEDIA_BASE_URL` under `[vars]` in `cms-worker/wrangler.toml` and redeploy.
+
+## 4. Connect the website
 
 Set `window.CMS_API_BASE` in `cms-config.js` to the deployed Worker URL, without a trailing slash. For example:
 

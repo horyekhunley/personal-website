@@ -64,6 +64,14 @@
         elements.status.classList.toggle('error', isError);
     }
 
+    if (window.CMSVisual?.setAuthHandler) {
+        window.CMSVisual.setAuthHandler({
+            getToken: () => state.token,
+            onAuthExpired: (message) => clearSession(message, true),
+            onStatus: (message, isError = false) => setStatus(message, isError)
+        });
+    }
+
     function setLoginMessage(message, isError = false) {
         elements.loginMessage.textContent = message;
         elements.loginMessage.classList.toggle('error', isError);
