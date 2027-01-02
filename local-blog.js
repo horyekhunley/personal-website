@@ -35,7 +35,7 @@ class LocalBlogSystem {
                 if (searchInput) searchInput.value = '';
                 this.visibleCount = this.pageSize;
                 this.renderTagFilters();
-                Array.from(container.querySelectorAll('.filter-pill')).find(button => button.dataset.tag === this.activeTag)?.focus();
+                document.getElementById('blog-tag-filters')?.querySelector('[data-tag="all"]')?.focus();
                 this.applyFilters();
             });
         }
@@ -64,8 +64,8 @@ class LocalBlogSystem {
             const rawPosts = Array.isArray(data.posts) ? data.posts : [];
 
             this.posts = rawPosts
-                .map(post => this.normalizePost(post))
-                .sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+                .map(post => window.SiteUtils.normalizePost(post))
+                .sort((a, b) => (new Date(b.dateAdded).getTime() || 0) - (new Date(a.dateAdded).getTime() || 0));
 
             if (loadingEl) loadingEl.style.display = 'none';
             this.renderTagFilters();
@@ -77,58 +77,8 @@ class LocalBlogSystem {
         }
     }
 
-    normalizePost(post) {
-        const content = post.contentMarkdown || post.content || '';
-        const rawTags = Array.isArray(post.tags)
-            ? post.tags.map(t => (typeof t === 'string' ? t : t.name)).filter(t => t && !/^[0-9a-f]{24}$/i.test(t))
-            : [];
-        const tags = rawTags.length > 0 ? rawTags : this.deriveTopicTags(post.title || '', content);
-        const id = post._id || post.cuid || post.id;
-        const slug = post.slug || '';
-        return {
-            id,
-            slug,
-            title: post.title || 'Untitled Post',
-            brief: post.brief || this.extractBrief(content),
-            dateAdded: post.dateAdded || post.createdAt || new Date().toISOString(),
-            readTime: Number.isFinite(Number(post.readTime)) && Number(post.readTime) > 0 ? Math.ceil(Number(post.readTime)) : this.calculateReadTime(content),
-            tags,
-            isFeatured: Boolean(post.isPinnedToBlog || post.isFeatured),
-            url: slug ? `post.html?slug=${encodeURIComponent(slug)}` : `post.html?id=${encodeURIComponent(id)}`
-        };
-    }
-
-    deriveTopicTags(title, content) {
-        const text = `${title} ${content.slice(0, 600)}`.toLowerCase();
-        const rules = [
-            ['AI & LLMs', /\b(rag|llm|ai|gpt|transformer|langchain|embedding|machine learning)\b/],
-            ['Python', /\b(python|django|flask|fastapi|pandas|pytorch)\b/],
-            ['Node.js & APIs', /\b(node\.?js|express|mongodb|jwt|api|rest|javascript)\b/],
-            ['Linux & DevOps', /\b(linux|ubuntu|bash|docker|terminal|git)\b/],
-            ['Data Science', /\b(data science|analytics|dataset|visualization)\b/]
-        ];
-        const matched = rules.filter(([, re]) => re.test(text)).map(([label]) => label);
-        return matched.length > 0 ? matched : ['Engineering'];
-    }
-
-    extractBrief(content) {
-        if (!content) return 'Read the full article.';
-        const plain = content.replace(/[#*`_~\[\]()]/g, '').replace(/\s+/g, ' ').trim();
-        return plain.length > 155 ? plain.slice(0, 155) + '...' : plain;
-    }
-
-    calculateReadTime(content) {
-        if (!content) return 2;
-        const words = content.trim().split(/\s+/).length;
-        return Math.max(1, Math.ceil(words / 200));
-    }
-
     formatDate(dateString) {
-        return new Date(dateString).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
+        return window.SiteUtils.formatDate(dateString);
     }
 
     renderTagFilters() {
@@ -157,7 +107,7 @@ class LocalBlogSystem {
                 this.activeTag = btn.dataset.tag;
                 this.visibleCount = this.pageSize;
                 this.renderTagFilters();
-                Array.from(container.querySelectorAll('.filter-pill')).find(button => button.dataset.tag === this.activeTag)?.focus();
+                document.getElementById('blog-tag-filters')?.querySelector('[data-tag="all"]')?.focus();
                 this.applyFilters();
             });
         });
@@ -247,9 +197,7 @@ class LocalBlogSystem {
     }
 
     escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str || '';
-        return div.innerHTML;
+        return window.SiteUtils.escapeHtml(str);
     }
 }
 

@@ -5,7 +5,7 @@ const MAX_BODY_BYTES = 1_500_000;
 export default {
     async fetch(request, env) {
         const origin = request.headers.get('Origin') || '';
-        const allowedOrigins = (env.CMS_ALLOWED_ORIGINS || '').split(',').map((item) => item.trim()).filter(Boolean);
+        const allowedOrigins = (env.CMS_ALLOWED_ORIGINS || '').split(',').map((item) => item.trim().replace(/\/+$/, '')).filter(Boolean);
         const corsHeaders = {
             'Vary': 'Origin',
             'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -28,15 +28,18 @@ export default {
             if (url.pathname === '/api/session' && request.method === 'POST') {
                 const body = await readBody(request);
                 const clientKey = request.headers.get('CF-Connecting-IP') || 'unknown-client';
+                if (!env.CMS_PASSWORD) throw new Error('CMS_PASSWORD is not configured.');
+                if (!env.CMS_SESSION_SECRET) throw new Error('CMS_SESSION_SECRET is not configured.');
                 if (await loginBlockedUntil(env, clientKey) > Date.now()) {
                     return json({ error: 'Too many failed sign-in attempts. Try again in 15 minutes.' }, 429, corsHeaders);
                 }
-                if (!body.password || !constantTimeEqual(body.password, env.CMS_PASSWORD || '')) {
+                if (typeof body.password !== 'string' || !body.password || !await constantTimeEqual(body.password, env.CMS_PASSWORD)) {
                     await recordLoginFailure(env, clientKey);
                     return json({ error: 'Incorrect password.' }, 401, corsHeaders);
                 }
-                await env.CMS_DB.prepare('DELETE FROM cms_login_attempts WHERE client_key = ?').bind(clientKey).run();
-                if (!env.CMS_SESSION_SECRET) throw new Error('CMS_SESSION_SECRET is not configured.');
+                const now = Date.now();
+                await env.CMS_DB.prepare('DELETE FROM cms_login_attempts WHERE client_key = ? OR (blocked_until > 0 AND blocked_until <= ?) OR (blocked_until = 0 AND window_started_at <= ?)')
+                    .bind(clientKey, now, now - LOGIN_WINDOW_MS).run();
                 return json({ token: await createToken(env.CMS_SESSION_SECRET) }, 200, corsHeaders);
             }
 
@@ -64,11 +67,11 @@ export default {
 
             const postMatch = url.pathname.match(/^\/api\/posts\/([^/]+)$/);
             if (postMatch && request.method === 'PUT') {
-                const id = decodeURIComponent(postMatch[1]);
+                const id = decodePostId(postMatch[1]);
                 const body = await readBody(request);
                 const post = validatePost(body.post);
-                const previous = post.id || post._id || id;
-                if (String(previous) !== id) return json({ error: 'Post ID does not match the requested post.' }, 400, corsHeaders);
+                const previous = postId(post) || id;
+                if (previous !== id) return json({ error: 'Post ID does not match the requested post.' }, 400, corsHeaders);
                 post.id = id;
                 post._id = post._id || id;
                 const saved = await savePost(env, post, body.status);
@@ -76,7 +79,7 @@ export default {
             }
 
             if (postMatch && request.method === 'DELETE') {
-                const id = decodeURIComponent(postMatch[1]);
+                const id = decodePostId(postMatch[1]);
                 const deleted = await deletePost(env, id);
                 return json(deleted, 200, corsHeaders);
             }
@@ -89,34 +92,71 @@ export default {
     }
 };
 
+function decodePostId(raw) {
+    try {
+        const id = decodeURIComponent(raw).trim();
+        if (!id) throw httpError(400, 'Post ID is required.');
+        return id;
+    } catch (error) {
+        if (error.status) throw error;
+        throw httpError(400, 'Invalid post ID.');
+    }
+}
+
 async function readBody(request) {
-    const length = Number(request.headers.get('Content-Length') || 0);
-    if (length > MAX_BODY_BYTES) throw httpError(413, 'The request is too large.');
-    const reader = request.body?.getReader();
-    if (!reader) throw httpError(400, 'Request body is required.');
+    const contentLength = request.headers.get('Content-Length');
+    if (contentLength !== null && Number(contentLength) > MAX_BODY_BYTES) {
+        throw httpError(413, 'The request is too large.');
+    }
+
+    const bytes = await readRequestBytesWithLimit(request, MAX_BODY_BYTES);
+    let parsed;
+    try {
+        parsed = JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+        throw httpError(400, 'Request body must be valid JSON.');
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw httpError(400, 'Request body must be a JSON object.');
+    }
+    return parsed;
+}
+
+async function readRequestBytesWithLimit(request, maxBytes) {
+    if (!request.body) return new Uint8Array(0);
+    const reader = request.body.getReader();
     const chunks = [];
-    let size = 0;
+    let total = 0;
+
     while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        size += value.byteLength;
-        if (size > MAX_BODY_BYTES) {
+        total += value.byteLength;
+        if (total > maxBytes) {
             await reader.cancel();
             throw httpError(413, 'The request is too large.');
         }
         chunks.push(value);
     }
-    const bytes = new Uint8Array(size);
+
+    const result = new Uint8Array(total);
     let offset = 0;
-    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
-    try { return JSON.parse(new TextDecoder().decode(bytes)); }
-    catch { throw httpError(400, 'Request body must be valid JSON.'); }
+    for (const chunk of chunks) {
+        result.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return result;
 }
 
 function json(value, status, headers = {}) {
     return new Response(JSON.stringify(value), {
         status,
-        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers }
+        headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            ...headers
+        }
     });
 }
 
@@ -131,23 +171,45 @@ async function loginBlockedUntil(env, clientKey) {
     return Number(row?.blocked_until || 0);
 }
 
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 5;
+
 async function recordLoginFailure(env, clientKey) {
     const now = Date.now();
-    const row = await env.CMS_DB.prepare('SELECT failures, window_started_at FROM cms_login_attempts WHERE client_key = ?').bind(clientKey).first();
-    const withinWindow = row && now - Number(row.window_started_at) < 15 * 60 * 1000;
-    const failures = withinWindow ? Number(row.failures) + 1 : 1;
-    const windowStartedAt = withinWindow ? Number(row.window_started_at) : now;
-    const blockedUntil = failures >= 5 ? now + 15 * 60 * 1000 : 0;
-    await env.CMS_DB.prepare('INSERT INTO cms_login_attempts (client_key, failures, window_started_at, blocked_until) VALUES (?, ?, ?, ?) ON CONFLICT(client_key) DO UPDATE SET failures = excluded.failures, window_started_at = excluded.window_started_at, blocked_until = excluded.blocked_until')
-        .bind(clientKey, failures, windowStartedAt, blockedUntil).run();
+    const windowCutoff = now - LOGIN_WINDOW_MS;
+    const blockUntil = now + LOGIN_WINDOW_MS;
+    await env.CMS_DB.prepare(`
+        INSERT INTO cms_login_attempts (client_key, failures, window_started_at, blocked_until)
+        VALUES (?, 1, ?, 0)
+        ON CONFLICT(client_key) DO UPDATE SET
+            failures = CASE
+                WHEN cms_login_attempts.window_started_at <= ? THEN 1
+                ELSE cms_login_attempts.failures + 1
+            END,
+            window_started_at = CASE
+                WHEN cms_login_attempts.window_started_at <= ? THEN ?
+                ELSE cms_login_attempts.window_started_at
+            END,
+            blocked_until = CASE
+                WHEN cms_login_attempts.window_started_at <= ? THEN 0
+                WHEN cms_login_attempts.failures + 1 >= ? THEN ?
+                ELSE cms_login_attempts.blocked_until
+            END
+    `).bind(clientKey, now, windowCutoff, windowCutoff, now, windowCutoff, LOGIN_MAX_FAILURES, blockUntil).run();
 }
 
-function constantTimeEqual(left, right) {
-    const a = new TextEncoder().encode(String(left));
-    const b = new TextEncoder().encode(String(right));
-    let difference = a.length ^ b.length;
-    const length = Math.max(a.length, b.length);
-    for (let i = 0; i < length; i += 1) difference |= (a[i % (a.length || 1)] || 0) ^ (b[i % (b.length || 1)] || 0);
+async function constantTimeEqual(left, right) {
+    const encoder = new TextEncoder();
+    const [a, b] = await Promise.all([
+        crypto.subtle.digest('SHA-256', encoder.encode(String(left))),
+        crypto.subtle.digest('SHA-256', encoder.encode(String(right)))
+    ]);
+    const viewA = new Uint8Array(a);
+    const viewB = new Uint8Array(b);
+    let difference = 0;
+    for (let i = 0; i < viewA.length; i += 1) {
+        difference |= viewA[i] ^ viewB[i];
+    }
     return difference === 0;
 }
 
@@ -183,7 +245,7 @@ async function hasValidSession(request, secret) {
     if (!payload || !signature) return false;
     try {
         const expected = encodeBase64Url(await hmac(secret, payload));
-        if (!constantTimeEqual(expected, signature)) return false;
+        if (!await constantTimeEqual(expected, signature)) return false;
         const decoded = new TextDecoder().decode(decodeBase64Url(payload));
         return JSON.parse(decoded).exp > Math.floor(Date.now() / 1000);
     } catch {
@@ -195,11 +257,15 @@ function githubHeaders(env) {
     if (!env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is not configured.');
     return {
         'Accept': 'application/vnd.github+json',
-        'User-Agent': 'mahbub-blog-cms',
         'Authorization': `Bearer ${env.GITHUB_TOKEN}`,
         'X-GitHub-Api-Version': API_VERSION,
+        'User-Agent': 'mahbub-blog-cms',
         'Content-Type': 'application/json'
     };
+}
+
+function sanitizeCommitMessage(message) {
+    return String(message || 'cms: update blog post').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
 }
 
 function githubPath(env) {
@@ -221,7 +287,8 @@ async function readPublished(env) {
     const response = await fetch(`${githubPath(env)}?ref=${encodeURIComponent(env.CMS_BRANCH)}`, { headers: githubHeaders(env) });
     if (!response.ok) throw await githubError(response);
     const file = await response.json();
-    const data = JSON.parse(decodeGithubFile(file.content || ''));
+    if (!file.content) throw new Error('articles.json returned empty content (it may exceed the GitHub Contents API 1 MB inline limit).');
+    const data = JSON.parse(decodeGithubFile(file.content));
     if (!Array.isArray(data.posts)) throw new Error('articles.json does not contain a posts array.');
     return { fileSha: file.sha, data };
 }
@@ -232,7 +299,7 @@ async function writePublished(env, fileSha, data, message) {
         method: 'PUT',
         headers: githubHeaders(env),
         body: JSON.stringify({
-            message,
+            message: sanitizeCommitMessage(message),
             content: encodeGithubFile(text),
             sha: fileSha,
             branch: env.CMS_BRANCH
@@ -273,7 +340,13 @@ function validatePost(value) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) throw httpError(400, 'Use a URL slug with lowercase letters, numbers, and hyphens.');
     if (!post.contentMarkdown) throw httpError(400, 'Article content is required.');
     if (post.brief.length > 500) throw httpError(400, 'Summary must be 500 characters or fewer.');
-    post.tags = Array.isArray(post.tags) ? post.tags.map((tag) => String(tag).trim()).filter(Boolean).slice(0, 20) : [];
+    post.tags = Array.isArray(post.tags)
+        ? [...new Set(post.tags.map((tag) => String(tag).trim()).filter(Boolean))].map((tag) => tag.slice(0, 60)).slice(0, 20)
+        : [];
+    const now = new Date().toISOString();
+    if (!post.dateAdded || Number.isNaN(new Date(post.dateAdded).getTime())) post.dateAdded = now;
+    if (!post.createdAt || Number.isNaN(new Date(post.createdAt).getTime())) post.createdAt = post.dateAdded;
+    post.updatedAt = now;
     return post;
 }
 

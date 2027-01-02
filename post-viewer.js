@@ -3,11 +3,24 @@ class PostViewer {
     constructor() {
         this.allPosts = [];
         this.currentPost = null;
+        this.loadError = false;
         this.init();
     }
 
     async init() {
         this.setupReadingProgress();
+        const retryBtn = document.getElementById('post-retry');
+        if (retryBtn) {
+            retryBtn.addEventListener('click', () => this.loadAndRender());
+        }
+        await this.loadAndRender();
+    }
+
+    async loadAndRender() {
+        const loadingEl = document.getElementById('post-loading');
+        const errorEl = document.getElementById('post-error');
+        if (loadingEl) loadingEl.style.display = 'block';
+        if (errorEl) errorEl.style.display = 'none';
         await this.loadAllPosts();
         this.resolveAndRenderPost();
     }
@@ -23,79 +36,90 @@ class PostViewer {
     }
 
     async loadAllPosts() {
+        this.loadError = false;
         try {
             const response = await fetch('./articles.json');
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
             this.allPosts = (data.posts || [])
-                .map(p => this.normalizePost(p))
-                .sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+                .map(p => window.SiteUtils.normalizePost(p))
+                .sort((a, b) => (new Date(b.dateAdded).getTime() || 0) - (new Date(a.dateAdded).getTime() || 0));
         } catch (err) {
             console.error('Failed to load articles.json:', err);
             this.allPosts = [];
+            this.loadError = true;
         }
     }
 
-    normalizePost(post) {
-        const content = post.contentMarkdown || post.content || '';
-        const rawTags = Array.isArray(post.tags)
-            ? post.tags.map(t => (typeof t === 'string' ? t : t.name)).filter(t => t && !/^[0-9a-f]{24}$/i.test(t))
-            : [];
-        const tags = rawTags.length > 0 ? rawTags : this.deriveTopicTags(post.title || '', content);
-        const id = post._id || post.cuid || post.id;
-        const slug = post.slug || '';
-        return {
-            id,
-            slug,
-            title: post.title || 'Untitled Post',
-            content,
-            brief: post.brief || '',
-            dateAdded: post.dateAdded || post.createdAt || new Date().toISOString(),
-            readTime: post.readTime || Math.max(1, Math.ceil(content.split(/\s+/).length / 200)),
-            tags,
-            url: slug ? `post.html?slug=${encodeURIComponent(slug)}` : `post.html?id=${encodeURIComponent(id)}`
-        };
+    showError(title, message, showRetry = false) {
+        const loadingEl = document.getElementById('post-loading');
+        const errorEl = document.getElementById('post-error');
+        const headingEl = document.getElementById('post-error-title');
+        const msgEl = document.getElementById('post-error-message');
+        const retryBtn = document.getElementById('post-retry');
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (headingEl) headingEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
+        if (retryBtn) retryBtn.style.display = showRetry ? 'inline-flex' : 'none';
+        if (errorEl) errorEl.style.display = 'block';
     }
 
-    deriveTopicTags(title, content) {
-        const text = `${title} ${content.slice(0, 600)}`.toLowerCase();
-        const rules = [
-            ['AI & LLMs', /\b(rag|llm|ai|gpt|transformer|langchain|embedding|machine learning)\b/],
-            ['Python', /\b(python|django|flask|fastapi|pandas|pytorch)\b/],
-            ['Node.js & APIs', /\b(node\.?js|express|mongodb|jwt|api|rest|javascript)\b/],
-            ['Linux & DevOps', /\b(linux|ubuntu|bash|docker|terminal|git)\b/],
-            ['Data Science', /\b(data science|analytics|dataset|visualization)\b/]
-        ];
-        const matched = rules.filter(([, re]) => re.test(text)).map(([label]) => label);
-        return matched.length > 0 ? matched : ['Engineering'];
+    stripHashnodeImageAlign(markdown) {
+        let inFence = false;
+        let fenceChar = '';
+        return String(markdown || '').split('\n').map((line) => {
+            const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+            if (fenceMatch) {
+                const marker = fenceMatch[1][0];
+                if (!inFence) {
+                    inFence = true;
+                    fenceChar = marker;
+                } else if (marker === fenceChar) {
+                    inFence = false;
+                    fenceChar = '';
+                }
+                return line;
+            }
+            if (inFence) return line;
+            return line.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\s+align="[^"]*"\)/g, '![$1]($2)');
+        }).join('\n');
     }
 
     resolveAndRenderPost() {
         const loadingEl = document.getElementById('post-loading');
-        const errorEl = document.getElementById('post-error');
         const layoutEl = document.getElementById('post-layout');
 
         const params = new URLSearchParams(window.location.search);
         const slug = params.get('slug');
         const id = params.get('id');
 
+        if (!slug && !id) {
+            window.location.replace('blog.html');
+            return;
+        }
+
+        if (this.loadError) {
+            this.showError(
+                'Unable to Load Article',
+                'A network error prevented loading this article. Please check your connection and try again.',
+                true
+            );
+            return;
+        }
+
         if (this.allPosts.length === 0) {
-            if (loadingEl) loadingEl.style.display = 'none';
-            if (errorEl) errorEl.style.display = 'block';
+            this.showError('Post Not Found', "The article you're looking for doesn't exist or could not be loaded.");
             return;
         }
 
         if (slug) {
             this.currentPost = this.allPosts.find(p => p.slug === slug);
-        } else if (id) {
-            this.currentPost = this.allPosts.find(p => p.id === id);
         } else {
-            this.currentPost = this.allPosts[0];
+            this.currentPost = this.allPosts.find(p => p.id === id);
         }
 
         if (!this.currentPost) {
-            if (loadingEl) loadingEl.style.display = 'none';
-            if (errorEl) errorEl.style.display = 'block';
+            this.showError('Post Not Found', "The article you're looking for doesn't exist or has been moved.");
             return;
         }
 
@@ -104,9 +128,29 @@ class PostViewer {
         if (layoutEl) layoutEl.style.display = 'grid';
     }
 
+    updateMetaTags(post) {
+        const fullTitle = `${post.title} - Mahbub Bello`;
+        const description = post.brief || `Read "${post.title}" on Mahbub Bello's blog.`;
+        const canonicalUrl = `https://mahbubbello.com/${post.url}`;
+
+        document.title = fullTitle;
+        const setMeta = (id, content) => {
+            const el = document.getElementById(id);
+            if (el) el.setAttribute('content', content);
+        };
+        setMeta('post-description', description);
+        setMeta('og-title', fullTitle);
+        setMeta('og-description', description);
+        setMeta('twitter-title', fullTitle);
+        setMeta('twitter-description', description);
+
+        const canonical = document.getElementById('canonical-url');
+        if (canonical) canonical.setAttribute('href', canonicalUrl);
+    }
+
     renderPost() {
         const post = this.currentPost;
-        document.title = `${post.title} - Mahbub Bello`;
+        this.updateMetaTags(post);
 
         const titleEl = document.getElementById('article-title');
         const dateEl = document.getElementById('post-date');
@@ -117,7 +161,7 @@ class PostViewer {
 
         if (titleEl) titleEl.textContent = post.title;
         if (dateEl) {
-            dateEl.textContent = new Date(post.dateAdded).toLocaleDateString('en-US', {
+            dateEl.textContent = window.SiteUtils.formatDate(post.dateAdded, {
                 year: 'numeric', month: 'long', day: 'numeric'
             });
         }
@@ -131,10 +175,17 @@ class PostViewer {
         }
 
         if (bodyEl) {
-            const cleanMarkdown = (post.content || '').replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\s+align="[^"]*"\)/g, '![$1]($2)');
-            const rawHtml = typeof marked !== 'undefined' ? marked.parse(cleanMarkdown) : `<p>${this.escapeHtml(cleanMarkdown)}</p>`;
-            if (typeof DOMPurify !== 'undefined') bodyEl.innerHTML = DOMPurify.sanitize(rawHtml);
-            else bodyEl.textContent = cleanMarkdown;
+            const cleanMarkdown = this.stripHashnodeImageAlign(post.content || '');
+            if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+                const rawHtml = marked.parse(cleanMarkdown);
+                bodyEl.innerHTML = DOMPurify.sanitize(rawHtml);
+            } else {
+                const fallback = document.createElement('pre');
+                fallback.className = 'post-plain-fallback';
+                fallback.textContent = cleanMarkdown;
+                bodyEl.innerHTML = '';
+                bodyEl.appendChild(fallback);
+            }
 
             if (typeof Prism !== 'undefined') {
                 Prism.highlightAllUnder(bodyEl);
@@ -268,9 +319,7 @@ class PostViewer {
     }
 
     escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str || '';
-        return div.innerHTML;
+        return window.SiteUtils.escapeHtml(str);
     }
 }
 

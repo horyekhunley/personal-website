@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://horyekhunley.github.io/personal-website/sitemap.xml
+Sitemap: https://mahbubbello.com/sitemap.xml
 
 # Allow all major search engines
 User-agent: Googlebot

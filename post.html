@@ -11,13 +11,14 @@
     <meta property="og:type" content="article">
     <meta property="og:title" id="og-title" content="Article - Mahbub Bello">
     <meta property="og:description" id="og-description" content="Read this article on Mahbub Bello's blog.">
-    <meta property="og:image" content="profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" id="twitter-title" content="Article - Mahbub Bello">
     <meta property="twitter:description" id="twitter-description" content="Read this article on Mahbub Bello's blog.">
-    <meta property="twitter:image" content="profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <link rel="canonical" id="canonical-url" href="https://mahbubbello.com/post.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,15 +49,18 @@
     </header>
 
     <main class="page-container">
-        <div id="post-loading" class="blog-loading">
+        <div id="post-loading" class="blog-loading" role="status" aria-live="polite">
             <div class="loading-spinner"></div>
             <p>Loading article...</p>
         </div>
 
         <div id="post-error" class="blog-error" style="display: none;">
-            <h2>Post Not Found</h2>
-            <p>The article you're looking for doesn't exist or could not be loaded.</p>
-            <a href="blog.html" class="btn-primary" style="margin-top: 1rem;">← Back to Blog</a>
+            <h2 id="post-error-title">Post Not Found</h2>
+            <p id="post-error-message">The article you're looking for doesn't exist or could not be loaded.</p>
+            <div class="error-actions">
+                <button id="post-retry" class="btn-primary" type="button" style="display: none;">Try Again</button>
+                <a href="blog.html" class="btn-secondary">← Back to Blog</a>
+            </div>
         </div>
 
         <div id="post-layout" class="post-layout" style="display: none;">
@@ -101,7 +105,7 @@
 
     <footer class="site-footer">
         <div class="footer-container">
-            <span>© 2026 Mahbub Bello · United Kingdom</span>
+            <span>© 2027 Mahbub Bello · United Kingdom</span>
             <div class="footer-links">
                 <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/mahbub-bello" target="_blank" rel="noopener noreferrer">LinkedIn</a>

@@ -39,11 +39,97 @@ function initMobileNav() {
     const links = document.getElementById('nav-links');
     if (!toggle || !links) return;
 
+    const closeMenu = () => {
+        links.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+    };
+
     toggle.addEventListener('click', () => {
         const isOpen = links.classList.toggle('open');
         toggle.setAttribute('aria-expanded', String(isOpen));
     });
+
+    links.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && links.classList.contains('open')) {
+            closeMenu();
+            toggle.focus();
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!links.classList.contains('open')) return;
+        const header = toggle.closest('.site-header');
+        if (header && !header.contains(event.target)) {
+            closeMenu();
+        }
+    });
 }
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+}
+
+function formatDate(dateString, options = { year: 'numeric', month: 'short', day: 'numeric' }) {
+    if (!dateString) return 'Unknown date';
+    const parsed = new Date(dateString);
+    if (Number.isNaN(parsed.getTime())) return 'Unknown date';
+    return parsed.toLocaleDateString('en-US', options);
+}
+
+function deriveTopicTags(title, content) {
+    const text = `${title || ''} ${String(content || '').slice(0, 600)}`.toLowerCase();
+    const rules = [
+        ['AI & LLMs', /\b(rag|llm|ai|gpt|transformer|langchain|embedding|machine learning)\b/],
+        ['Python', /\b(python|django|flask|fastapi|pandas|pytorch)\b/],
+        ['Node.js & APIs', /\b(node\.?js|express|mongodb|jwt|api|rest|javascript)\b/],
+        ['Linux & DevOps', /\b(linux|ubuntu|bash|docker|terminal|git)\b/],
+        ['Data Science', /\b(data science|analytics|dataset|visualization)\b/]
+    ];
+    const matched = rules.filter(([, re]) => re.test(text)).map(([label]) => label);
+    return matched.length > 0 ? matched : ['Engineering'];
+}
+
+function extractBrief(content) {
+    if (!content) return 'Read the full article.';
+    const plain = String(content).replace(/[#*`_~\[\]()]/g, '').replace(/\s+/g, ' ').trim();
+    return plain.length > 155 ? plain.slice(0, 155) + '...' : plain;
+}
+
+function calculateReadTime(content) {
+    const trimmed = String(content || '').trim();
+    if (!trimmed) return 1;
+    return Math.max(1, Math.ceil(trimmed.split(/\s+/).length / 200));
+}
+
+function normalizePost(post) {
+    const content = post.contentMarkdown || post.content || '';
+    const rawTags = Array.isArray(post.tags)
+        ? post.tags.map((t) => (typeof t === 'string' ? t : t?.name)).filter((t) => t && !/^[0-9a-f]{24}$/i.test(t))
+        : [];
+    const tags = rawTags.length > 0 ? rawTags : deriveTopicTags(post.title || '', content);
+    const id = post._id || post.cuid || post.id;
+    const slug = post.slug || '';
+    return {
+        id,
+        slug,
+        title: post.title || 'Untitled Post',
+        content,
+        brief: post.brief || extractBrief(content),
+        dateAdded: post.dateAdded || post.createdAt || '',
+        readTime: Number.isFinite(Number(post.readTime)) && Number(post.readTime) > 0 ? Math.ceil(Number(post.readTime)) : calculateReadTime(content),
+        tags,
+        isFeatured: Boolean(post.isPinnedToBlog || post.isFeatured),
+        url: slug ? `post.html?slug=${encodeURIComponent(slug)}` : `post.html?id=${encodeURIComponent(id)}`
+    };
+}
+
+window.SiteUtils = { escapeHtml, formatDate, deriveTopicTags, extractBrief, calculateReadTime, normalizePost };
 
 async function loadLatestPostsPreview() {
     const container = document.getElementById('latest-posts-preview');
@@ -54,8 +140,8 @@ async function loadLatestPostsPreview() {
         if (!response.ok) throw new Error('Failed to load articles');
         const data = await response.json();
         const posts = (data.posts || [])
-            .slice()
-            .sort((a, b) => new Date(b.dateAdded || b.createdAt) - new Date(a.dateAdded || a.createdAt))
+            .map((post) => normalizePost(post))
+            .sort((a, b) => (new Date(b.dateAdded).getTime() || 0) - (new Date(a.dateAdded).getTime() || 0))
             .slice(0, 3);
 
         if (posts.length === 0) {
@@ -63,32 +149,15 @@ async function loadLatestPostsPreview() {
             return;
         }
 
-        container.innerHTML = posts.map(post => {
-            const date = new Date(post.dateAdded || post.createdAt).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric'
-            });
-            const readTime = Number.isFinite(Number(post.readTime)) && Number(post.readTime) > 0 ? Math.ceil(Number(post.readTime)) : 3;
-            const target = post.slug
-                ? `post.html?slug=${encodeURIComponent(post.slug)}`
-                : `post.html?id=${encodeURIComponent(post._id || post.cuid)}`;
-            return `
+        container.innerHTML = posts.map((post) => `
                 <li class="post-preview-item">
-                    <a href="${target}">${escapeHtml(post.title)}</a>
-                    <span class="post-preview-meta">${date} · ${readTime} min read</span>
+                    <a href="${escapeHtml(post.url)}">${escapeHtml(post.title)}</a>
+                    <span class="post-preview-meta">${escapeHtml(formatDate(post.dateAdded))} · ${post.readTime} min read</span>
                 </li>
-            `;
-        }).join('');
+            `).join('');
     } catch (err) {
         container.innerHTML = '<li class="post-preview-item"><a href="blog.html">Explore articles on the blog →</a></li>';
     }
-}
-
-function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str || '';
-    return div.innerHTML;
 }
 
 // Native scrolling keeps touch, trackpad and keyboard navigation available.
@@ -117,6 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
         next.addEventListener('click', () => move(1));
         track.addEventListener('scroll', update, { passive: true });
         window.addEventListener('resize', update);
+        window.addEventListener('load', update);
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(update).observe(track);
+        }
         update();
     });
 });

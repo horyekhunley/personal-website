@@ -7,7 +7,7 @@ workers_dev = true
 CMS_REPO_OWNER = "horyekhunley"
 CMS_REPO_NAME = "personal-website"
 CMS_BRANCH = "main"
-CMS_ALLOWED_ORIGINS = "https://horyekhunley.github.io,http://localhost:8765,http://127.0.0.1:8765"
+CMS_ALLOWED_ORIGINS = "https://mahbubbello.com,https://www.mahbubbello.com,https://horyekhunley.github.io,http://localhost:8765,http://127.0.0.1:8765"
 
 [[d1_databases]]
 binding = "CMS_DB"

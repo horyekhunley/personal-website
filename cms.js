@@ -1,6 +1,6 @@
 (() => {
     const apiBase = (window.CMS_API_BASE || '').replace(/\/$/, '');
-    const state = { token: '', posts: [], selectedId: null, originalPost: null, busy: false, baseline: '' };
+    const state = { token: '', posts: [], selectedId: null, originalPost: null, isBusy: false, baseline: '' };
     const byId = (id) => document.getElementById(id);
 
     const elements = {
@@ -22,8 +22,42 @@
         editorHeading: byId('cms-editor-heading'),
         postState: byId('cms-post-state'),
         deleteButton: byId('cms-delete'),
-        publishButton: byId('cms-publish')
+        saveDraftButton: byId('cms-save-draft'),
+        publishButton: byId('cms-publish'),
+        newButton: byId('cms-new'),
+        refreshButton: byId('cms-refresh'),
+        logoutButton: byId('cms-logout')
     };
+
+    function setBusy(busy) {
+        state.isBusy = busy;
+        const controls = [
+            elements.publishButton,
+            elements.saveDraftButton,
+            elements.deleteButton,
+            elements.newButton,
+            elements.refreshButton,
+            elements.logoutButton
+        ];
+        controls.forEach((button) => { if (button) button.disabled = busy; });
+    }
+
+    function isDirty() {
+        return Boolean(state.token) && snapshot() !== state.baseline;
+    }
+
+    function confirmDiscardChanges(actionLabel = 'leave this post') {
+        if (state.isBusy) return false;
+        if (!isDirty()) return true;
+        return window.confirm(`You have unsaved changes. Discard them and ${actionLabel}?`);
+    }
+
+    function formatPostDate(value) {
+        if (!value) return 'New';
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) return 'Unknown date';
+        return parsed.toLocaleDateString();
+    }
 
     function setStatus(message, isError = false) {
         elements.status.textContent = message;
@@ -58,7 +92,12 @@
         if (state.token && !options.skipAuth) headers.Authorization = `Bearer ${state.token}`;
         const response = await fetch(`${apiBase}${path}`, { ...options, headers });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || `CMS request failed (${response.status}).`);
+        if (!response.ok) {
+            if (response.status === 401 && !options.skipAuth && state.token) {
+                clearSession(data.error || 'Your CMS session expired. Sign in again.', true);
+            }
+            throw new Error(data.error || `CMS request failed (${response.status}).`);
+        }
         return data;
     }
 
@@ -67,30 +106,53 @@
         elements.app.hidden = false;
     }
 
-    function clearSession() {
+    function clearSession(message = 'You are signed out.', isError = false) {
         state.token = '';
         state.posts = [];
         state.selectedId = null;
         state.originalPost = null;
+        state.baseline = '';
+        setBusy(false);
         elements.app.hidden = true;
         elements.login.hidden = false;
         elements.password.value = '';
-        setLoginMessage('You are signed out.');
+        setLoginMessage(message, isError);
+    }
+
+    function sortPosts(posts) {
+        return [...posts].sort((a, b) => {
+            const left = new Date(a.dateAdded || a.createdAt || 0).getTime() || 0;
+            const right = new Date(b.dateAdded || b.createdAt || 0).getTime() || 0;
+            return right - left;
+        });
+    }
+
+    function upsertLocalPost(post) {
+        const id = postId(post);
+        if (!id) return;
+        const next = state.posts.filter((item) => postId(item) !== id);
+        next.push(post);
+        state.posts = sortPosts(next);
     }
 
     async function loadPosts(selectId = state.selectedId) {
+        setBusy(true);
         setStatus('Loading posts…');
-        const result = await api('/api/posts');
-        state.posts = Array.isArray(result.posts) ? result.posts : [];
-        renderPostList();
-        if (selectId && state.posts.some((post) => postId(post) === selectId)) {
-            selectPost(selectId);
-        } else if (state.posts.length) {
-            selectPost(postId(state.posts[0]));
-        } else {
-            startNewPost();
+        try {
+            const result = await api('/api/posts');
+            state.posts = sortPosts(Array.isArray(result.posts) ? result.posts : []);
+            renderPostList();
+            if (selectId && state.posts.some((post) => postId(post) === selectId)) {
+                selectPost(selectId, true);
+            } else if (state.posts.length) {
+                selectPost(postId(state.posts[0]), true);
+            } else {
+                startNewPost(true);
+            }
+            setStatus(`${state.posts.length} post${state.posts.length === 1 ? '' : 's'} loaded.`);
+        } finally {
+            setBusy(false);
         }
-        setStatus(`${state.posts.length} post${state.posts.length === 1 ? '' : 's'} loaded.`);
     }
 
     function renderPostList() {
@@ -107,8 +169,8 @@
 
         elements.list.innerHTML = visible.map((post) => {
             const id = postId(post);
-            const status = post._hasDraft ? (post._cmsStatus === 'published' ? 'Published · draft revision' : 'Draft') : 'Published';
-            const date = post.dateAdded ? new Date(post.dateAdded).toLocaleDateString() : 'New';
+            const status = post._hasDraft ? (post._cmsStatus === 'published' ? 'Published · draft revision' : 'Draft') : (post._cmsStatus === 'draft' ? 'Draft' : 'Published');
+            const date = formatPostDate(post.dateAdded || post.createdAt);
             return `<button class="cms-post-item${id === state.selectedId ? ' active' : ''}" type="button" data-post-id="${escapeHtml(id)}">
                 <span class="cms-post-item-title">${escapeHtml(post.title || 'Untitled post')}</span>
                 <span class="cms-post-item-meta">${status} · ${escapeHtml(date)}</span>
@@ -116,11 +178,16 @@
         }).join('');
 
         elements.list.querySelectorAll('[data-post-id]').forEach((button) => {
-            button.addEventListener('click', () => { if (canLeave()) selectPost(button.dataset.postId); });
+            button.addEventListener('click', () => {
+                if (button.dataset.postId === state.selectedId || confirmDiscardChanges('open another post')) {
+                    selectPost(button.dataset.postId, true);
+                }
+            });
         });
     }
 
-    function selectPost(id) {
+    function selectPost(id, force = false) {
+        if (!force && id !== state.selectedId && !confirmDiscardChanges('open another post')) return;
         const post = state.posts.find((item) => postId(item) === id);
         if (!post) return;
         state.selectedId = id;
@@ -140,7 +207,8 @@
         renderPostList();
     }
 
-    function startNewPost() {
+    function startNewPost(force = false) {
+        if (!force && !confirmDiscardChanges('start a new post')) return;
         state.selectedId = null;
         state.originalPost = null;
         elements.form.reset();
@@ -165,12 +233,6 @@
         return JSON.stringify([elements.title.value, elements.slug.value, elements.tags.value,
             elements.brief.value, window.CMSVisual.getContent(), elements.featured.checked]);
     }
-    function canLeave() {
-        return !state.busy && (snapshot() === state.baseline || window.confirm('Discard unsaved changes?'));
-    }
-    window.addEventListener('beforeunload', event => {
-        if (state.token && snapshot() !== state.baseline) { event.preventDefault(); event.returnValue = ''; }
-    });
 
     function collectPost() {
         const title = elements.title.value.trim();
@@ -200,41 +262,52 @@
     }
 
     async function savePost(status) {
-        if (!elements.form.reportValidity()) return;
-        if (!window.CMSVisual.hasContent()) return;
-        if (state.busy) return;
+        if (state.isBusy || !elements.form.reportValidity() || !window.CMSVisual.hasContent()) return;
         const post = collectPost();
         const route = state.selectedId ? `/api/posts/${encodeURIComponent(state.selectedId)}` : '/api/posts';
         const method = state.selectedId ? 'PUT' : 'POST';
+        setBusy(true);
         setStatus(status === 'published' ? 'Publishing post…' : 'Saving draft…');
-        state.busy = true;
-        const actions = [...elements.form.querySelectorAll('button')];
-        actions.forEach(button => button.disabled = true);
-        let result;
-        try { result = await api(route, { method, body: JSON.stringify({ post, status }) }); }
-        finally { state.busy = false; actions.forEach(button => button.disabled = false); }
-        const id = postId(result.post || post);
-        state.baseline = snapshot();
-        try { await loadPosts(id); }
-        catch (error) { setStatus('Saved successfully. Refresh failed: ' + error.message, true); return; }
-        if (status === 'published' && result.commitUrl) {
-            setStatus('Published. GitHub Pages is deploying the update.');
-        } else {
-            setStatus(status === 'published' ? 'Post published.' : 'Draft saved.');
+        try {
+            const result = await api(route, { method, body: JSON.stringify({ post, status }) });
+            const savedPost = result.post || { ...post, _cmsStatus: status };
+            const id = postId(savedPost);
+            upsertLocalPost(savedPost);
+            selectPost(id, true);
+            if (status === 'published' && result.commitUrl) {
+                setStatus('Published. GitHub Pages is deploying the update.');
+            } else {
+                setStatus(status === 'published' ? 'Post published.' : 'Draft saved.');
+            }
+        } finally {
+            setBusy(false);
         }
     }
 
     async function deletePost() {
-        if (!state.selectedId || !window.confirm('Delete this post? Published posts will be removed from the live site.')) return;
+        if (state.isBusy || !state.selectedId || !window.confirm('Delete this post? Published posts will be removed from the live site.')) return;
+        const targetId = state.selectedId;
+        setBusy(true);
         setStatus('Deleting post…');
-        await api(`/api/posts/${encodeURIComponent(state.selectedId)}`, { method: 'DELETE' });
-        state.selectedId = null;
-        await loadPosts();
-        setStatus('Post deleted.');
+        try {
+            await api(`/api/posts/${encodeURIComponent(targetId)}`, { method: 'DELETE' });
+            state.posts = state.posts.filter((item) => postId(item) !== targetId);
+            if (state.posts.length) {
+                selectPost(postId(state.posts[0]), true);
+            } else {
+                startNewPost(true);
+            }
+            setStatus('Post deleted.');
+        } finally {
+            setBusy(false);
+        }
     }
 
     elements.loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (state.isBusy) return;
+        const submitButton = elements.loginForm.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.disabled = true;
         setLoginMessage('Signing in…');
         try {
             const result = await api('/api/session', {
@@ -247,7 +320,9 @@
             openApp();
             await loadPosts();
         } catch (error) {
-            setLoginMessage(error.message, true);
+            if (!elements.login.hidden) setLoginMessage(error.message, true);
+        } finally {
+            if (submitButton) submitButton.disabled = false;
         }
     });
 
@@ -257,20 +332,31 @@
         catch (error) { setStatus(error.message, true); }
     });
 
-    byId('cms-save-draft').addEventListener('click', async () => {
+    elements.saveDraftButton.addEventListener('click', async () => {
         try { await savePost('draft'); }
         catch (error) { setStatus(error.message, true); }
     });
 
-    byId('cms-new').addEventListener('click', () => { if (canLeave()) startNewPost(); });
-    byId('cms-refresh').addEventListener('click', () => { if (canLeave()) loadPosts().catch((error) => setStatus(error.message, true)); });
-    byId('cms-logout').addEventListener('click', () => { if (canLeave()) clearSession(); });
+    elements.newButton.addEventListener('click', () => startNewPost());
+    elements.refreshButton.addEventListener('click', () => {
+        if (!confirmDiscardChanges('refresh posts')) return;
+        loadPosts().catch((error) => setStatus(error.message, true));
+    });
+    elements.logoutButton.addEventListener('click', () => {
+        if (!confirmDiscardChanges('sign out')) return;
+        clearSession();
+    });
     elements.deleteButton.addEventListener('click', () => deletePost().catch((error) => setStatus(error.message, true)));
     elements.search.addEventListener('input', renderPostList);
     elements.title.addEventListener('input', () => {
         if (!elements.slug.dataset.edited) elements.slug.value = makeSlug(elements.title.value);
     });
     elements.slug.addEventListener('input', () => { elements.slug.dataset.edited = elements.slug.value ? 'true' : ''; });
+    window.addEventListener('beforeunload', (event) => {
+        if (!isDirty()) return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
 
     if (!apiBase) {
         elements.password.disabled = true;
