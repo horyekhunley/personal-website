@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import ProjectRow, { type Project } from '../components/ProjectRow.astro';
+import { getPosts } from '../lib/posts';
+import projectsData from '../data/projects.json';
+import { profile } from '../data/profile';
+
+const latestPosts = getPosts().slice(0, 5);
+const featuredProjects = (projectsData.projects as Project[])
+  .filter((project) => project.featured)
+  .sort((a, b) => (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999));
+
+const highlights = [
+  {
+    role: 'MSc Artificial Intelligence & Data Science',
+    org: 'University of Hull',
+    period: '2024',
+    summary: 'Dissertation: An Experimental Stack Overflow Chatbot.',
+  },
+  {
+    role: profile.experience[0].role,
+    org: profile.experience[0].company,
+    period: profile.experience[0].period,
+    summary: profile.experience[0].summary,
+  },
+  {
+    role: profile.experience[1].role,
+    org: profile.experience[1].company,
+    period: profile.experience[1].period,
+    summary: profile.experience[1].summary,
+  },
+];
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  alternateName: profile.shortName,
+  jobTitle: profile.title,
+  url: 'https://mahbubbello.com/',
+  image: 'https://mahbubbello.com/assets/og-image.png',
+  email: `mailto:${profile.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Coventry',
+    addressCountry: 'GB',
+  },
+  sameAs: [profile.socials.github, profile.socials.linkedin, profile.socials.x],
+};
+---
+<BaseLayout
+  title="Mahbub Bello - Data Scientist & AI Engineer"
+  description="Mahbub Oyekunle Bello - Data Scientist & AI Engineer in the United Kingdom specializing in LLM applications, ML pipelines, and scalable data platforms."
+  path="/"
+  current="home"
+  jsonLd={personJsonLd}
+>
+  <section class="home-split">
+    <div>
+      <div class="section-header">
+        <h1>Hi, I'm Mahbub</h1>
+        <h2>{profile.title} · {profile.shortLocation}</h2>
+      </div>
+      <div class="about-copy">
+        {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+
+    <div class="home-split-divider" aria-hidden="true"></div>
+
+    <div>
+      <div class="section-header">
+        <h1>What I'm up to</h1>
+        <h2>Experience &amp; education</h2>
+      </div>
+      <div class="compact-list">
+        {highlights.map((item) => (
+          <div class="compact-entry">
+            <div class="compact-entry-head">
+              <h3>{item.role}</h3>
+              <span class="compact-entry-date">{item.period}</span>
+            </div>
+            <p class="compact-entry-org">{item.org}</p>
+            <p class="compact-entry-desc">{item.summary}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <section class="list-section">
+    <div class="section-header">
+      <h1>Writing</h1>
+      <h2>Latest from the blog</h2>
+    </div>
+    <div>
+      {latestPosts.map((post) => <PostRow post={post} />)}
+    </div>
+    <p class="section-more"><a href="/blog">all posts →</a></p>
+  </section>
+
+  <hr />
+
+  <section class="list-section">
+    <div class="section-header">
+      <h1>Projects</h1>
+      <h2>Things I've built</h2>
+    </div>
+    <div>
+      {featuredProjects.map((project) => <ProjectRow project={project} />)}
+    </div>
+    <p class="section-more"><a href="/projects">all projects →</a></p>
+  </section>
+</BaseLayout>

@@ -54,10 +54,10 @@ window.CMS_API_BASE = 'https://mahbub-blog-cms.mahbubbello.workers.dev';
 
 The CMS stays disabled while this value is empty, so it cannot send credentials to an unconfigured endpoint.
 
-The Worker allows the production site origin and `localhost:8765`. If you use a different local port or custom website domain, update `CMS_ALLOWED_ORIGINS` in `wrangler.toml` and redeploy.
+The Worker allows the production site origin and `localhost:8765`. Run `npm run dev` (or `npm run preview`) to serve the site locally on port `8765`. If you use a different local port or custom website domain, update `CMS_ALLOWED_ORIGINS` in `wrangler.toml` and redeploy.
 
 ## Use the CMS
 
-Open `blog-editor.html`, sign in with the CMS password, and create or edit posts. **Save draft** stores the draft in D1 without exposing it through `articles.json`. **Publish** writes the post to the GitHub repository and starts the Pages deployment. The CMS sign-in token stays in memory and expires after eight hours.
+Open `blog-editor.html`, sign in with the CMS password, and create or edit posts. **Save draft** stores the draft in D1 without exposing it through `articles.json`. **Publish** writes the post to `articles.json` on the GitHub repository's `main` branch, which triggers GitHub Actions to run `npm run build` and deploy `dist/` to GitHub Pages. The CMS sign-in token stays in memory and expires after eight hours.
 
 The first setup requires a Cloudflare account and a GitHub token with repository Contents write permission. The current GitHub Pages site remains the public website; Cloudflare only hosts the CMS API.

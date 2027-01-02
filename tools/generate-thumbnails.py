@@ -36,7 +36,7 @@ def project_svg(name, colors, drawing):
 '''
 
 for name, (dark, light, drawing) in art.items():
-    (ROOT / "assets/projects" / f"{name}.svg").write_text(project_svg(name, (dark, light), drawing))
+    (ROOT / "public/assets/projects" / f"{name}.svg").write_text(project_svg(name, (dark, light), drawing))
 
 # These are original typographic illustrations, not reproductions of published covers.
 palettes = [
@@ -73,9 +73,9 @@ def book_svg(title, author, i):
 
 import json
 
-books_data = json.loads((ROOT / "books.json").read_text())
+books_data = json.loads((ROOT / "src/data/books.json").read_text())
 i = 0
 for category in books_data.get("categories", []):
     for book in category.get("books", []):
         i += 1
-        (ROOT / "assets/books" / f"book-{i:02}.svg").write_text(book_svg(book["title"], book["author"], i - 1))
+        (ROOT / "public/assets/books" / f"book-{i:02}.svg").write_text(book_svg(book["title"], book["author"], i - 1))

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import booksData from '../data/books.json';
+
+interface Book {
+  title: string;
+  author: string;
+  url: string;
+  cover: string;
+  summary: string;
+}
+
+interface Category {
+  name: string;
+  books: Book[];
+}
+
+const categories = booksData.categories as Category[];
+---
+<BaseLayout
+  title="Books - Mahbub Bello"
+  description="A curated reading list spanning leadership, technology, psychology, philosophy, data science, and history."
+  path="/books"
+  current="books"
+>
+  <section class="page-intro">
+    <h1>Books</h1>
+    <p>A reading list of books that have shaped how I think about work, technology, and life.</p>
+  </section>
+
+  <hr />
+
+  {categories.map((category) => (
+    <section class="category-block">
+      <h2 class="category-heading">{category.name}</h2>
+      <div>
+        {category.books.map((book) => (
+          <article class="book-row">
+            <p class="book-title-line">
+              <a href={book.url} target="_blank" rel="noopener noreferrer">{book.title}</a>
+              <span class="book-author"> — {book.author}</span>
+            </p>
+            <p class="row-desc">{book.summary}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import { getPosts, type Post } from '../lib/posts';
+
+const posts = getPosts();
+const groupedMap = new Map<string, Post[]>();
+
+for (const post of posts) {
+  const year = Number.isNaN(post.date.getTime())
+    ? 'Archive'
+    : String(post.date.getUTCFullYear());
+  const list = groupedMap.get(year) ?? [];
+  list.push(post);
+  groupedMap.set(year, list);
+}
+
+const groups = [...groupedMap.entries()];
+---
+<BaseLayout
+  title="Blog - Mahbub Bello"
+  description="Technical articles on AI, RAG systems, large language models, data science, and backend engineering by Mahbub Bello."
+  path="/blog"
+  current="blog"
+>
+  <section class="page-intro">
+    <h1>Blog</h1>
+    <p>Notes on AI engineering, LLMs, data science, and software development.</p>
+  </section>
+
+  <hr />
+
+  {groups.map(([year, yearPosts]) => (
+    <section class="year-group">
+      <h2 class="year-heading">{year}</h2>
+      <div>
+        {yearPosts.map((post) => <PostRow post={post} />)}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

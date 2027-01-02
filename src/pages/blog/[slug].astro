@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getAdjacent, getPosts, type Post } from '../../lib/posts';
+import { renderMarkdown } from '../../lib/markdown';
+
+export async function getStaticPaths() {
+  const posts = getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const html = await renderMarkdown(post.content);
+const { prev, next } = getAdjacent(post.slug);
+const canonical = new URL(`/blog/${post.slug}`, Astro.site).toString();
+const postImage = post.coverImage
+  ? new URL(post.coverImage, Astro.site).toString()
+  : 'https://mahbubbello.com/assets/og-image.png';
+
+const blogPostingJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.brief,
+  datePublished: post.date.toISOString(),
+  dateModified: post.updatedAt.toISOString(),
+  author: {
+    '@type': 'Person',
+    name: 'Mahbub Oyekunle Bello',
+    url: 'https://mahbubbello.com/',
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonical,
+  },
+  image: postImage,
+};
+---
+<BaseLayout
+  title={`${post.title} - Mahbub Bello`}
+  description={post.brief || post.title}
+  path={`/blog/${post.slug}`}
+  current="blog"
+  ogType="article"
+  ogImage={post.coverImage}
+  jsonLd={blogPostingJsonLd}
+>
+  <article class="post-article">
+    <p class="post-nav-top"><a href="/blog">← back to blog</a></p>
+
+    {post.coverImage && (
+      <img
+        src={post.coverImage}
+        alt={post.title}
+        class="post-cover"
+        loading="eager"
+      />
+    )}
+
+    <header class="post-header">
+      <h1>{post.title}</h1>
+      <p class="post-meta">
+        Published on <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time> · {post.readTime} min read
+      </p>
+      {post.tags.length > 0 && (
+        <p class="post-tags">{post.tags.join(' · ')}</p>
+      )}
+    </header>
+
+    <div class="prose" set:html={html} />
+
+    <hr />
+
+    {(prev || next) && (
+      <nav class="post-pager" aria-label="Adjacent posts">
+        {prev ? (
+          <div class="post-pager-item">
+            <span class="post-pager-label">← previous</span>
+            <a href={`/blog/${prev.slug}`}>{prev.title}</a>
+          </div>
+        ) : (
+          <div />
+        )}
+        {next && (
+          <div class="post-pager-item post-pager-next">
+            <span class="post-pager-label">next →</span>
+            <a href={`/blog/${next.slug}`}>{next.title}</a>
+          </div>
+        )}
+      </nav>
+    )}
+  </article>
+
+  <script>
+    document.querySelectorAll<HTMLElement>('.code-block').forEach((wrap) => {
+      if (wrap.querySelector('.code-copy-btn')) return;
+      const code = wrap.querySelector('pre code');
+      if (!code) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = 'copy';
+      btn.setAttribute('aria-label', 'Copy code');
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent || '');
+          btn.textContent = 'copied';
+        } catch {
+          btn.textContent = 'failed';
+        }
+        window.setTimeout(() => {
+          btn.textContent = 'copy';
+        }, 1600);
+      });
+
+      wrap.appendChild(btn);
+    });
+  </script>
+</BaseLayout>

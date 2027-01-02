@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+
+const bioJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  alternateName: profile.shortName,
+  jobTitle: profile.title,
+  url: 'https://mahbubbello.com/bio',
+  image: 'https://mahbubbello.com/assets/og-image.png',
+  email: `mailto:${profile.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Coventry',
+    addressCountry: 'GB',
+  },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'University of Hull' },
+    { '@type': 'Organization', name: 'AltSchool Africa' },
+    { '@type': 'CollegeOrUniversity', name: 'University of Ilorin' },
+  ],
+  sameAs: [profile.socials.github, profile.socials.linkedin, profile.socials.x],
+};
+---
+<BaseLayout
+  title="Bio - Mahbub Bello"
+  description="Biography, education, certifications, skills, and experience of Mahbub Oyekunle Bello."
+  path="/bio"
+  current="bio"
+  jsonLd={bioJsonLd}
+>
+  <section class="page-intro">
+    <h1>{profile.name}</h1>
+    <p>{profile.title} · {profile.location}</p>
+    <div class="page-actions">
+      <button type="button" class="btn" id="print-cv">print / save CV</button>
+      <a href={`mailto:${profile.email}`} class="btn">email me</a>
+    </div>
+  </section>
+
+  <hr />
+
+  <section class="bio-block">
+    <h2>About</h2>
+    {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+  </section>
+
+  <section class="bio-block">
+    <h2>Experience</h2>
+    {profile.experience.map((item) => (
+      <div class="bio-item">
+        <div class="bio-item-head">
+          <h3>{item.role}</h3>
+          <span class="row-date">{item.period}</span>
+        </div>
+        <p class="bio-item-meta">{item.company}</p>
+        <ul class="bio-list">
+          {item.highlights.map((line) => <li>{line}</li>)}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="bio-block">
+    <h2>Education</h2>
+    {profile.education.map((item) => (
+      <div class="bio-item">
+        <div class="bio-item-head">
+          <h3>{item.degree}</h3>
+          <span class="row-date">{item.year}</span>
+        </div>
+        <p class="bio-item-meta">{item.institution}</p>
+        <p>{item.summary}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="bio-block">
+    <h2>Certifications</h2>
+    {profile.certifications.map((cert) => (
+      <div class="bio-item">
+        <div class="bio-item-head">
+          <h3>{cert.title}</h3>
+          <span class="row-date">{cert.date}</span>
+        </div>
+        <p class="bio-item-meta">{cert.issuer}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="bio-block">
+    <h2>Skills</h2>
+    {profile.skills.map((group) => (
+      <p class="skill-line">
+        <strong>{group.name}:</strong> {group.items.join(', ')}
+      </p>
+    ))}
+  </section>
+
+  <section class="bio-block">
+    <h2>Current Focus</h2>
+    <ul class="bio-list">
+      {profile.focus.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <script>
+    document.getElementById('print-cv')?.addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+</BaseLayout>
