@@ -35,6 +35,7 @@ class LocalBlogSystem {
                 if (searchInput) searchInput.value = '';
                 this.visibleCount = this.pageSize;
                 this.renderTagFilters();
+                Array.from(container.querySelectorAll('.filter-pill')).find(button => button.dataset.tag === this.activeTag)?.focus();
                 this.applyFilters();
             });
         }
@@ -90,7 +91,7 @@ class LocalBlogSystem {
             title: post.title || 'Untitled Post',
             brief: post.brief || this.extractBrief(content),
             dateAdded: post.dateAdded || post.createdAt || new Date().toISOString(),
-            readTime: post.readTime || this.calculateReadTime(content),
+            readTime: Number.isFinite(Number(post.readTime)) && Number(post.readTime) > 0 ? Math.ceil(Number(post.readTime)) : this.calculateReadTime(content),
             tags,
             isFeatured: Boolean(post.isPinnedToBlog || post.isFeatured),
             url: slug ? `post.html?slug=${encodeURIComponent(slug)}` : `post.html?id=${encodeURIComponent(id)}`
@@ -147,7 +148,7 @@ class LocalBlogSystem {
         const pills = ['all', ...topTags].map(tag => {
             const label = tag === 'all' ? `All (${this.posts.length})` : tag;
             const activeClass = this.activeTag === tag ? ' active' : '';
-            return `<button type="button" class="filter-pill${activeClass}" data-tag="${this.escapeHtml(tag)}">${this.escapeHtml(label)}</button>`;
+            return `<button type="button" class="filter-pill${activeClass}" data-tag="${this.escapeAttribute(tag)}" aria-pressed="${this.activeTag === tag}">${this.escapeHtml(label)}</button>`;
         });
 
         container.innerHTML = pills.join('');
@@ -156,6 +157,7 @@ class LocalBlogSystem {
                 this.activeTag = btn.dataset.tag;
                 this.visibleCount = this.pageSize;
                 this.renderTagFilters();
+                Array.from(container.querySelectorAll('.filter-pill')).find(button => button.dataset.tag === this.activeTag)?.focus();
                 this.applyFilters();
             });
         });
@@ -240,6 +242,10 @@ class LocalBlogSystem {
         }
     }
 
+    escapeAttribute(str) {
+        return this.escapeHtml(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     escapeHtml(str) {
         const div = document.createElement('div');
         div.textContent = str || '';
@@ -250,3 +256,4 @@ class LocalBlogSystem {
 document.addEventListener('DOMContentLoaded', () => {
     window.localBlogSystem = new LocalBlogSystem();
 });
+

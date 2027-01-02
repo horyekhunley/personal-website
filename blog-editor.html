@@ -11,7 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css?v=20261224-cms">
-    <link rel="stylesheet" href="blog-editor.css?v=20261224-cms">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@toast-ui/editor@3.2.2/dist/toastui-editor.min.css">
+    <link rel="stylesheet" href="blog-editor.css?v=visual-1">
 </head>
 <body>
     <main class="cms-shell">
@@ -85,8 +86,13 @@
                             <textarea id="cms-brief" name="brief" rows="3" maxlength="500" placeholder="A short summary for the blog list"></textarea>
                         </div>
                         <div class="form-group">
-                            <label for="cms-content">Article (Markdown)</label>
-                            <textarea id="cms-content" name="content" rows="18" required placeholder="# Start writing in Markdown…"></textarea>
+                            <div class="cms-writing-heading">
+                                <label id="cms-content-label" for="cms-content">Article</label>
+                                <button id="cms-preview" class="btn-secondary" type="button">Preview draft</button>
+                            </div>
+                            <div id="cms-visual-editor" aria-labelledby="cms-content-label"></div>
+                            <textarea id="cms-content" name="content" rows="18" placeholder="Start writing in Markdown…"></textarea>
+                            <p id="cms-editor-error" class="cms-editor-error" role="alert" hidden></p>
                         </div>
                         <div class="cms-form-actions">
                             <button id="cms-delete" class="btn-danger" type="button" hidden>Delete post</button>
@@ -102,8 +108,20 @@
             <p class="cms-publish-note">Publishing writes to the site’s article data on GitHub. The website updates when its Pages deployment finishes.</p>
         </section>
     </main>
+    <dialog id="cms-preview-dialog" class="cms-preview-dialog" aria-labelledby="cms-preview-title">
+        <header class="cms-preview-header">
+            <h2 id="cms-preview-title">Draft preview</h2>
+            <button id="cms-preview-close" class="btn-secondary" type="button">Close preview</button>
+        </header>
+        <iframe id="cms-preview-frame" title="Article preview" sandbox=""></iframe>
+    </dialog>
+    <script src="https://cdn.jsdelivr.net/npm/@toast-ui/editor@3.2.2/dist/toastui-editor-all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.7/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+    <script src="cms-visual.js?v=visual-1"></script>
     <script src="script.js"></script>
     <script src="cms-config.js?v=20261224-cms-live"></script>
-    <script src="cms.js?v=20261224-cms"></script>
+    <script src="cms.js?v=visual-1"></script>
 </body>
 </html>
+
