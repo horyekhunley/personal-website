@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import quotesData from '../data/quotes.json';
+
+interface Quote {
+  text: string;
+  author: string;
+}
+
+interface QuoteCategory {
+  category: string;
+  quotes: Quote[];
+}
+
+const categories = quotesData as QuoteCategory[];
+---
+<BaseLayout
+  title="Quotes - Mahbub Bello"
+  description="Inspiring quotes and thoughts collected by Mahbub Bello on technology, learning, and life."
+  path="/quotes"
+  current="quotes"
+>
+  <section class="page-intro">
+    <h1>Quotes</h1>
+    <p>Thoughts and lines that have influenced my perspective on technology, learning, and life.</p>
+  </section>
+
+  <hr />
+
+  {categories.map((group) => (
+    <section class="category-block">
+      <h2 class="category-heading">{group.category}</h2>
+      {group.quotes.map((quote) => (
+        <figure class="quote-block">
+          <blockquote>"{quote.text}"</blockquote>
+          <figcaption class="quote-author">— {quote.author}</figcaption>
+        </figure>
+      ))}
+    </section>
+  ))}
+</BaseLayout>

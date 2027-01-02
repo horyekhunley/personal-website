@@ -2,52 +2,58 @@
 
 Personal portfolio and blog for **Mahbub Oyekunle Bello**, Data Scientist & AI Engineer based in the United Kingdom.
 
-Built with pure static HTML, CSS, and vanilla JavaScript (zero build step) to balance AI/ML engineering project showcases with a full-featured technical blog and reading list.
+Built with **Astro** as a minimal static site (monospaced typography, monochrome light/dark themes, zero client-side frameworks) and deployed to **GitHub Pages** at `https://mahbubbello.com`.
 
 ## Features
 
-- **Responsive Top Navigation & Light/Dark Theme:** Sticky navigation bar with mobile menu support and persistent Light/Dark mode (`localStorage` + `prefers-color-scheme`).
-- **Balanced Homepage (`index.html`):** Hero introduction, Featured AI/ML Projects, dynamically loaded Latest Articles from `articles.json`, and links to Books, Quotes, and Bio.
-- **Projects Showcase (`projects.html`):** Highlights open-source work in AI/ML, LLMs, Python, JavaScript, and Rust.
-- **Full-Featured Blog (`blog.html`):** Live search by title/topic/tag, topic filter pills, featured article highlight, and paginated article grid powered by `articles.json`.
-- **Enhanced Article Reader (`post.html`):** Reading progress bar, auto-generated Table of Contents, sanitized Markdown rendering (`marked` + `DOMPurify`), `Prism.js` syntax highlighting with copy-code buttons, Previous/Next navigation, related articles, and share links.
-- **Books, Quotes & Bio (`books.html`, `quotes.html`, `bio.html`):** Curated reading recommendations, quotes, and full education/experience overview.
-- **Blog CMS (`blog-editor.html`):** Authenticated post management backed by a Cloudflare Worker. Drafts stay in D1; publishing commits to `articles.json` and triggers GitHub Pages.
+- **Minimal Static Architecture:** Built with Astro using `build.format: 'file'` so clean URLs (`/projects`, `/blog`, `/blog/<slug>`) and legacy `.html` URLs both resolve on GitHub Pages.
+- **Self-Hosted Typography & Theme:** Uses `@fontsource/share-tech-mono` with persistent light/dark mode (`localStorage` + `prefers-color-scheme`) applied before first paint.
+- **Build-Time Blog Pipeline:** Posts are read from `articles.json` at the repo root, rendered to static HTML with `marked`, and syntax-highlighted at build time with dual-theme `shiki` (`github-light` / `github-dark`). Author-controlled content comes through the password-protected CMS, so no runtime DOMPurify is needed.
+- **Legacy Post Redirects:** `/post.html?slug=<slug>` redirects seamlessly to `/blog/<slug>`.
+- **SEO & Feeds:** Generates `sitemap.xml`, `rss.xml`, canonical URLs, Open Graph tags, and JSON-LD structured data at build time.
+- **Blog CMS (`public/blog-editor.html`):** Authenticated post management backed by a Cloudflare Worker. Drafts stay in D1; publishing commits directly to `articles.json` on `main`, which triggers GitHub Actions to rebuild and redeploy the site.
 
 ## Project Structure
 
 ```text
-├── index.html          # Homepage (Hero, Featured Projects, Latest Articles)
-├── projects.html       # Open-source projects showcase
-├── blog.html           # Searchable & filterable blog index
-├── post.html           # Article reader with progress bar, TOC & code copy
-├── books.html          # Curated reading list
-├── quotes.html         # Collected quotes
-├── bio.html            # Biography, education & experience
-├── 404.html            # Custom 404 page
-├── styles.css          # Design system, Light/Dark themes & layout styles
-├── post.css            # Article reader, TOC & code block styles
-├── script.js           # Theme toggle, mobile nav & homepage article preview
-├── local-blog.js       # Blog index search, topic filters & pagination
-├── post-viewer.js      # Article rendering, TOC, progress bar & navigation
-├── articles.json       # Exported Hashnode blog posts dataset
-├── cms.js              # Blog CMS interface
-├── cms-worker/         # Cloudflare Worker API and D1 migration
-├── CMS_SETUP.md        # CMS deployment and secret setup
-├── profile.webp        # Optimized portrait image
-├── favicon.png         # Optimized favicon
-├── sitemap.xml         # SEO sitemap
-└── robots.txt          # Search engine directives
+├── articles.json              # Blog posts dataset (written by CMS Worker)
+├── astro.config.mjs           # Astro config (site URL, build.format: 'file')
+├── cms-worker/                # Cloudflare Worker API, D1 migration & R2 uploads
+├── public/                    # Static files & legacy CMS assets copied verbatim
+│   ├── assets/                # Images, thumbnails, icons, OG image
+│   ├── blog-editor.html       # CMS UI (+ cms.js, cms-visual.js, blog-editor.css)
+│   ├── styles.css, post.css   # Legacy stylesheets kept for CMS preview
+│   ├── CNAME, robots.txt      # Domain & crawler config
+│   └── profile.webp, favicon.png
+├── src/
+│   ├── components/            # Header, Footer, AsciiName, ThemeToggle, PostRow, ProjectRow
+│   ├── data/                  # projects.json, books.json, quotes.json, profile.ts
+│   ├── layouts/               # BaseLayout.astro
+│   ├── lib/                   # posts.ts (normalization/sorting), markdown.ts (marked + shiki)
+│   ├── pages/                 # index, projects, blog/[slug], books, quotes, bio, 404, post, sitemap.xml, rss.xml
+│   └── styles/                # global.css (tokens, layout, prose, print)
+├── tools/
+│   ├── check-site.mjs         # Post-build validator run in CI
+│   └── generate-thumbnails.py # SVG generator for project & book illustrations
+└── CMS_SETUP.md               # Cloudflare Worker & secret setup guide
 ```
 
-## Local Preview
-
-Serve the directory with any static HTTP server:
+## Development
 
 ```bash
-python3 -m http.server 8080
+npm install
+npm run dev      # Local dev server on http://localhost:8765
+npm run build    # Static build to dist/
+npm run preview  # Preview dist/ on http://localhost:8765
+npm run check    # Validate JS syntax, data files, dist/ links, sitemap & nav
 ```
 
-Then open `http://localhost:8080` in your browser.
+Port `8765` matches the allowed local origin configured in `cms-worker/wrangler.toml`.
 
-To configure the blog CMS API, follow [CMS_SETUP.md](CMS_SETUP.md). The CMS requires a Cloudflare Worker, a D1 database, and a GitHub fine-grained token with Contents read/write permission.
+## Publishing Flow
+
+1. Open `/blog-editor.html`, sign in, and edit or draft posts (stored in Cloudflare D1).
+2. Click **Publish** to commit the updated `articles.json` to `main`.
+3. GitHub Actions runs `npm ci`, `npm run build`, `npm run check`, and deploys `dist/` to GitHub Pages.
+
+For Cloudflare Worker setup, see [CMS_SETUP.md](CMS_SETUP.md).

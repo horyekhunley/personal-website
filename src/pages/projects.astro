@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectRow, { type Project } from '../components/ProjectRow.astro';
+import projectsData from '../data/projects.json';
+
+const projects = [...(projectsData.projects as Project[])].sort((a, b) => {
+  const aFeat = a.featured ? 0 : 1;
+  const bFeat = b.featured ? 0 : 1;
+  if (aFeat !== bFeat) return aFeat - bFeat;
+  if (a.featured && b.featured) {
+    const orderDiff = (a.featuredOrder ?? 999) - (b.featuredOrder ?? 999);
+    if (orderDiff !== 0) return orderDiff;
+  }
+  return a.name.localeCompare(b.name);
+});
+---
+<BaseLayout
+  title="Projects - Mahbub Bello"
+  description="Open-source projects in AI, machine learning, LLMs, Python, JavaScript, Java, and backend engineering by Mahbub Bello."
+  path="/projects"
+  current="projects"
+>
+  <section class="page-intro">
+    <h1>Projects</h1>
+    <p>Open-source work across AI/ML, LLMs, data pipelines, and backend engineering.</p>
+  </section>
+
+  <hr />
+
+  <section class="list-section">
+    {projects.map((project) => <ProjectRow project={project} />)}
+  </section>
+</BaseLayout>

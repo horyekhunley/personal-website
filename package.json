@@ -1,0 +1,19 @@
+{
+  "name": "mahbub-personal-website",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --port 8765",
+    "build": "astro build",
+    "preview": "astro preview --port 8765",
+    "check": "node tools/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@fontsource/share-tech-mono": "^5.3.1",
+    "astro": "^5.18.2",
+    "marked": "^15.0.12",
+    "shiki": "^3.23.0"
+  }
+}

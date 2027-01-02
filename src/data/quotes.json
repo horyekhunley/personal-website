@@ -1,0 +1,62 @@
+[
+  {
+    "category": "On Technology & AI",
+    "quotes": [
+      {
+        "text": "The best way to predict the future is to invent it.",
+        "author": "Alan Kay"
+      },
+      {
+        "text": "Artificial intelligence is not a substitute for human intelligence; it is a tool to amplify human creativity and ingenuity.",
+        "author": "Fei-Fei Li"
+      },
+      {
+        "text": "The question of whether a computer can think is no more interesting than the question of whether a submarine can swim.",
+        "author": "Edsger W. Dijkstra"
+      }
+    ]
+  },
+  {
+    "category": "On Learning & Growth",
+    "quotes": [
+      {
+        "text": "The only way to make sense out of change is to plunge into it, move with it, and join the dance.",
+        "author": "Alan Watts"
+      },
+      {
+        "text": "In the beginner's mind there are many possibilities, but in the expert's mind there are few.",
+        "author": "Shunryu Suzuki"
+      },
+      {
+        "text": "The beautiful thing about learning is that no one can take it away from you.",
+        "author": "B.B. King"
+      }
+    ]
+  },
+  {
+    "category": "On Problem Solving",
+    "quotes": [
+      {
+        "text": "A problem well stated is a problem half solved.",
+        "author": "Charles Kettering"
+      },
+      {
+        "text": "The significant problems we face cannot be solved at the same level of thinking we were at when we created them.",
+        "author": "Albert Einstein"
+      }
+    ]
+  },
+  {
+    "category": "Personal Reflections",
+    "quotes": [
+      {
+        "text": "Every expert was once a beginner. Every pro was once an amateur. Every icon was once an unknown.",
+        "author": "Robin Sharma"
+      },
+      {
+        "text": "The journey of a thousand miles begins with one step.",
+        "author": "Lao Tzu"
+      }
+    ]
+  }
+]

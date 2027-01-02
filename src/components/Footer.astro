@@ -1,0 +1,21 @@
+---
+import { profile } from '../data/profile';
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <hr />
+    <div class="footer-line">
+      <a href={`mailto:${profile.email}`}>email</a>
+      <span aria-hidden="true">·</span>
+      <a href={profile.socials.github} target="_blank" rel="noopener noreferrer">github</a>
+      <span aria-hidden="true">·</span>
+      <a href={profile.socials.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
+      <span aria-hidden="true">·</span>
+      <a href="/rss.xml">rss</a>
+      <span aria-hidden="true">·</span>
+      <span>© {year} {profile.shortName}</span>
+    </div>
+  </div>
+</footer>

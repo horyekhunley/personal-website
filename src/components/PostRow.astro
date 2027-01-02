@@ -1,0 +1,16 @@
+---
+import { formatDate, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+---
+<article class="row-item">
+  <div class="row-head">
+    <h3><a href={`/blog/${post.slug}`}>{post.title}</a></h3>
+    <time class="row-date" datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+  </div>
+  {post.brief && <p class="row-desc">{post.brief}</p>}
+</article>

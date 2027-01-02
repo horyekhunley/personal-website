@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Redirecting - Mahbub Bello"
+  description="Redirecting to the updated blog post URL."
+  path="/post"
+  current="blog"
+  noindex={true}
+>
+  <section class="centered-message">
+    <h1>Redirecting…</h1>
+    <p>Blog posts now live under <code>/blog/&lt;slug&gt;</code>.</p>
+    <a href="/blog" class="btn">go to blog →</a>
+  </section>
+  <script is:inline>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var slug = params.get('slug');
+      if (slug && /^[a-z0-9-]+$/i.test(slug)) {
+        window.location.replace('/blog/' + encodeURIComponent(slug));
+      }
+    })();
+  </script>
+</BaseLayout>

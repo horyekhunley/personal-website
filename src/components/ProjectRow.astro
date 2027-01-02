@@ -1,0 +1,41 @@
+---
+export interface Project {
+  name: string;
+  url: string;
+  language: string;
+  topics?: string[];
+  thumbnail: string;
+  description: string;
+  featured?: boolean;
+  featuredOrder?: number;
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const thumbSrc = project.thumbnail.startsWith('/')
+  ? project.thumbnail
+  : `/${project.thumbnail}`;
+---
+<article class="project-row">
+  <div class="project-left">
+    <img
+      src={thumbSrc}
+      alt=""
+      class="project-thumb"
+      width="60"
+      height="60"
+      loading="lazy"
+    />
+    <a
+      href={project.url}
+      class="project-name"
+      target="_blank"
+      rel="noopener noreferrer"
+    >{project.name}</a>
+    <span class="project-lang">{project.language}</span>
+  </div>
+  <p class="project-desc">{project.description}</p>
+</article>
