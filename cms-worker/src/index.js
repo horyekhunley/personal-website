@@ -92,11 +92,25 @@ export default {
 async function readBody(request) {
     const length = Number(request.headers.get('Content-Length') || 0);
     if (length > MAX_BODY_BYTES) throw httpError(413, 'The request is too large.');
-    try {
-        return await request.json();
-    } catch {
-        throw httpError(400, 'Request body must be valid JSON.');
+    const reader = request.body?.getReader();
+    if (!reader) throw httpError(400, 'Request body is required.');
+    const chunks = [];
+    let size = 0;
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > MAX_BODY_BYTES) {
+            await reader.cancel();
+            throw httpError(413, 'The request is too large.');
+        }
+        chunks.push(value);
     }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+    try { return JSON.parse(new TextDecoder().decode(bytes)); }
+    catch { throw httpError(400, 'Request body must be valid JSON.'); }
 }
 
 function json(value, status, headers = {}) {
@@ -181,6 +195,7 @@ function githubHeaders(env) {
     if (!env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN is not configured.');
     return {
         'Accept': 'application/vnd.github+json',
+        'User-Agent': 'mahbub-blog-cms',
         'Authorization': `Bearer ${env.GITHUB_TOKEN}`,
         'X-GitHub-Api-Version': API_VERSION,
         'Content-Type': 'application/json'
@@ -242,7 +257,7 @@ function postId(post) {
 }
 
 function publicPost(post) {
-    const { _cmsStatus, status, ...clean } = post;
+    const { _cmsStatus, _hasDraft, status, ...clean } = post;
     return clean;
 }
 
@@ -275,8 +290,11 @@ async function readDrafts(env) {
 async function readAllPosts(env) {
     const { data } = await readPublished(env);
     const map = new Map();
-    for (const post of await readDrafts(env)) map.set(postId(post), { ...post, _cmsStatus: 'draft' });
     for (const post of data.posts) map.set(postId(post), { ...post, _cmsStatus: 'published' });
+    for (const post of await readDrafts(env)) {
+        const published = map.has(postId(post));
+        map.set(postId(post), { ...post, _cmsStatus: published ? 'published' : 'draft', _hasDraft: true });
+    }
     return [...map.values()].sort((a, b) => new Date(b.dateAdded || b.createdAt || 0) - new Date(a.dateAdded || a.createdAt || 0));
 }
 
@@ -288,24 +306,11 @@ async function savePost(env, post, status) {
     ensureUniqueSlug([...data.posts, ...(await readDrafts(env))], post);
 
     if (status === 'draft') {
-        const priorDraft = await env.CMS_DB.prepare('SELECT post_json FROM cms_drafts WHERE post_id = ?').bind(postKey).first();
         await env.CMS_DB.prepare('INSERT INTO cms_drafts (post_id, slug, post_json, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(post_id) DO UPDATE SET slug = excluded.slug, post_json = excluded.post_json, updated_at = excluded.updated_at')
             .bind(postKey, post.slug, JSON.stringify(post), new Date().toISOString()).run();
-        const originalCount = data.posts.length;
-        data.posts = data.posts.filter((item) => postId(item) !== postKey);
-        if (data.posts.length !== originalCount) {
-            try {
-                await writePublished(env, fileSha, data, `cms: unpublish ${post.title}`);
-            } catch (error) {
-                if (priorDraft?.post_json) {
-                    await env.CMS_DB.prepare('UPDATE cms_drafts SET post_json = ?, updated_at = ? WHERE post_id = ?').bind(priorDraft.post_json, new Date().toISOString(), postKey).run();
-                } else {
-                    await env.CMS_DB.prepare('DELETE FROM cms_drafts WHERE post_id = ?').bind(postKey).run();
-                }
-                throw error;
-            }
-        }
-        return { post: { ...post, _cmsStatus: 'draft' } };
+        const published = data.posts.some(item => postId(item) === postKey);
+        return { post: { ...post, _cmsStatus: published ? 'published' : 'draft', _hasDraft: true } };
+
     }
 
     const index = data.posts.findIndex((item) => postId(item) === postKey);
@@ -328,3 +333,4 @@ async function deletePost(env, id) {
     await env.CMS_DB.prepare('DELETE FROM cms_drafts WHERE post_id = ?').bind(id).run();
     return { deleted: true, commitUrl };
 }
+

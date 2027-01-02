@@ -47,7 +47,9 @@
     function getContent() {
         if (!editor) return source.value;
         const markdown = editor.getMarkdown();
-        return markdown === baseline ? original : markdown;
+        if (markdown === baseline) return original;
+        if (isHtml(original)) return editor.getHTML();
+        return markdown;
     }
     function hasContent() {
         const value = getContent().trim();
@@ -67,9 +69,8 @@
         }
         const content = getContent();
         let html;
-        if (editor && content === original && isHtml(original)) html = original;
+        if (window.marked) html = marked.parse(content);
         else if (editor) html = editor.getHTML();
-        else if (window.marked) html = marked.parse(content);
         else html = '<pre>' + escape(content) + '</pre>';
         const clean = DOMPurify.sanitize(html);
         const base = new URL('.', location.href).href;

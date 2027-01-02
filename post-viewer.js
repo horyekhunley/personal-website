@@ -133,7 +133,8 @@ class PostViewer {
         if (bodyEl) {
             const cleanMarkdown = (post.content || '').replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\s+align="[^"]*"\)/g, '![$1]($2)');
             const rawHtml = typeof marked !== 'undefined' ? marked.parse(cleanMarkdown) : `<p>${this.escapeHtml(cleanMarkdown)}</p>`;
-            bodyEl.innerHTML = typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(rawHtml) : rawHtml;
+            if (typeof DOMPurify !== 'undefined') bodyEl.innerHTML = DOMPurify.sanitize(rawHtml);
+            else bodyEl.textContent = cleanMarkdown;
 
             if (typeof Prism !== 'undefined') {
                 Prism.highlightAllUnder(bodyEl);
@@ -276,3 +277,4 @@ class PostViewer {
 document.addEventListener('DOMContentLoaded', () => {
     window.postViewer = new PostViewer();
 });
+

@@ -1,6 +1,6 @@
 (() => {
     const apiBase = (window.CMS_API_BASE || '').replace(/\/$/, '');
-    const state = { token: '', posts: [], selectedId: null, originalPost: null };
+    const state = { token: '', posts: [], selectedId: null, originalPost: null, busy: false, baseline: '' };
     const byId = (id) => document.getElementById(id);
 
     const elements = {
@@ -107,7 +107,7 @@
 
         elements.list.innerHTML = visible.map((post) => {
             const id = postId(post);
-            const status = post._cmsStatus === 'draft' ? 'Draft' : 'Published';
+            const status = post._hasDraft ? (post._cmsStatus === 'published' ? 'Published · draft revision' : 'Draft') : 'Published';
             const date = post.dateAdded ? new Date(post.dateAdded).toLocaleDateString() : 'New';
             return `<button class="cms-post-item${id === state.selectedId ? ' active' : ''}" type="button" data-post-id="${escapeHtml(id)}">
                 <span class="cms-post-item-title">${escapeHtml(post.title || 'Untitled post')}</span>
@@ -116,7 +116,7 @@
         }).join('');
 
         elements.list.querySelectorAll('[data-post-id]').forEach((button) => {
-            button.addEventListener('click', () => selectPost(button.dataset.postId));
+            button.addEventListener('click', () => { if (canLeave()) selectPost(button.dataset.postId); });
         });
     }
 
@@ -126,7 +126,7 @@
         state.selectedId = id;
         state.originalPost = { ...post };
         elements.editorHeading.textContent = post.title || 'Edit post';
-        elements.postState.textContent = post._cmsStatus === 'draft' ? 'Draft · saved in the CMS database' : 'Published · changes publish to the live site';
+        elements.postState.textContent = post._hasDraft ? 'Draft revision saved privately' : post._cmsStatus === 'draft' ? 'Draft · saved in the CMS database' : 'Published · changes publish to the live site';
         elements.title.value = post.title || '';
         elements.slug.value = post.slug || '';
         elements.slug.dataset.edited = post.slug ? 'true' : '';
@@ -136,6 +136,7 @@
         elements.featured.checked = Boolean(post.isPinnedToBlog || post.isFeatured);
         elements.deleteButton.hidden = false;
         elements.publishButton.textContent = post._cmsStatus === 'published' ? 'Publish changes' : 'Publish';
+        state.baseline = snapshot();
         renderPostList();
     }
 
@@ -149,6 +150,7 @@
         elements.postState.textContent = 'New posts start as drafts.';
         elements.deleteButton.hidden = true;
         elements.publishButton.textContent = 'Publish';
+        state.baseline = snapshot();
         renderPostList();
     }
 
@@ -158,6 +160,17 @@
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '');
     }
+
+    function snapshot() {
+        return JSON.stringify([elements.title.value, elements.slug.value, elements.tags.value,
+            elements.brief.value, window.CMSVisual.getContent(), elements.featured.checked]);
+    }
+    function canLeave() {
+        return !state.busy && (snapshot() === state.baseline || window.confirm('Discard unsaved changes?'));
+    }
+    window.addEventListener('beforeunload', event => {
+        if (state.token && snapshot() !== state.baseline) { event.preventDefault(); event.returnValue = ''; }
+    });
 
     function collectPost() {
         const title = elements.title.value.trim();
@@ -189,15 +202,21 @@
     async function savePost(status) {
         if (!elements.form.reportValidity()) return;
         if (!window.CMSVisual.hasContent()) return;
-        if (status === 'draft' && state.originalPost?._cmsStatus === 'published' &&
-            !window.confirm('Saving this published post as a draft removes it from the live site. Continue?')) return;
+        if (state.busy) return;
         const post = collectPost();
         const route = state.selectedId ? `/api/posts/${encodeURIComponent(state.selectedId)}` : '/api/posts';
         const method = state.selectedId ? 'PUT' : 'POST';
         setStatus(status === 'published' ? 'Publishing post…' : 'Saving draft…');
-        const result = await api(route, { method, body: JSON.stringify({ post, status }) });
+        state.busy = true;
+        const actions = [...elements.form.querySelectorAll('button')];
+        actions.forEach(button => button.disabled = true);
+        let result;
+        try { result = await api(route, { method, body: JSON.stringify({ post, status }) }); }
+        finally { state.busy = false; actions.forEach(button => button.disabled = false); }
         const id = postId(result.post || post);
-        await loadPosts(id);
+        state.baseline = snapshot();
+        try { await loadPosts(id); }
+        catch (error) { setStatus('Saved successfully. Refresh failed: ' + error.message, true); return; }
         if (status === 'published' && result.commitUrl) {
             setStatus('Published. GitHub Pages is deploying the update.');
         } else {
@@ -243,9 +262,9 @@
         catch (error) { setStatus(error.message, true); }
     });
 
-    byId('cms-new').addEventListener('click', startNewPost);
-    byId('cms-refresh').addEventListener('click', () => loadPosts().catch((error) => setStatus(error.message, true)));
-    byId('cms-logout').addEventListener('click', clearSession);
+    byId('cms-new').addEventListener('click', () => { if (canLeave()) startNewPost(); });
+    byId('cms-refresh').addEventListener('click', () => { if (canLeave()) loadPosts().catch((error) => setStatus(error.message, true)); });
+    byId('cms-logout').addEventListener('click', () => { if (canLeave()) clearSession(); });
     elements.deleteButton.addEventListener('click', () => deletePost().catch((error) => setStatus(error.message, true)));
     elements.search.addEventListener('input', renderPostList);
     elements.title.addEventListener('input', () => {

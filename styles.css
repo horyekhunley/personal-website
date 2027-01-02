@@ -984,3 +984,8 @@ a:hover {
 .featured-projects .project-card > p {
     grid-column: 1 / -1;
 }
+
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+}

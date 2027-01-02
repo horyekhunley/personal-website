@@ -1,6 +1,7 @@
 // Theme toggle, mobile navigation, and homepage latest posts preview
 (function () {
-    const savedTheme = localStorage.getItem('theme');
+    let savedTheme;
+    try { savedTheme = localStorage.getItem('theme'); } catch (_) {}
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', initialTheme);
@@ -28,7 +29,7 @@ function initThemeToggle() {
     btn.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
+        try { localStorage.setItem('theme', next); } catch (_) {}
         updateButton(next);
     });
 }
@@ -68,7 +69,7 @@ async function loadLatestPostsPreview() {
                 month: 'short',
                 day: 'numeric'
             });
-            const readTime = post.readTime || 3;
+            const readTime = Number.isFinite(Number(post.readTime)) && Number(post.readTime) > 0 ? Math.ceil(Number(post.readTime)) : 3;
             const target = post.slug
                 ? `post.html?slug=${encodeURIComponent(post.slug)}`
                 : `post.html?id=${encodeURIComponent(post._id || post.cuid)}`;
@@ -119,3 +120,4 @@ document.addEventListener('DOMContentLoaded', () => {
         update();
     });
 });
+
