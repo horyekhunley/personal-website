@@ -42,10 +42,11 @@ Built with **Astro** as a minimal static site (monospaced typography, monochrome
 
 ```bash
 npm install
-npm run dev      # Local dev server on http://localhost:8765
-npm run build    # Static build to dist/
-npm run preview  # Preview dist/ on http://localhost:8765
-npm run check    # Validate JS syntax, data files, dist/ links, sitemap & nav
+npm run dev            # Local dev server on http://localhost:8765
+npm run build          # Static build to dist/
+npm run preview        # Preview dist/ on http://localhost:8765
+npm run check          # Validate JS syntax, data files, dist/ links, sitemap & nav
+npm run sync:hashnode  # Pull latest posts, tags, covers & inline images from Hashnode RSS
 ```
 
 Port `8765` matches the allowed local origin configured in `cms-worker/wrangler.toml`.

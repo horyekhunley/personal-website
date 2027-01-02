@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // 1. Validate JS syntax across CMS browser scripts and Cloudflare Worker.
-const browserScripts = ['public/script.js', 'public/cms.js', 'public/cms-visual.js', 'public/cms-config.js'];
+const browserScripts = ['public/script.js', 'public/cms.js', 'public/cms-visual.js', 'public/cms-config.js', 'tools/sync-hashnode.mjs'];
 for (const file of browserScripts) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
@@ -23,6 +23,10 @@ for (const post of articles.posts) {
     `Invalid post entry: ${JSON.stringify(post.slug)}`
   );
   assert.ok(post.contentMarkdown || post.content, `Post missing content: ${post.slug}`);
+  if (post.coverImage && post.coverImage.startsWith('/')) {
+    const coverPath = path.join('public', post.coverImage.replace(/^\//, ''));
+    assert.ok(fs.existsSync(coverPath), `Missing post cover image: ${coverPath}`);
+  }
 }
 
 const projects = JSON.parse(fs.readFileSync('src/data/projects.json', 'utf8'));

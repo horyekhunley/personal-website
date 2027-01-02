@@ -7,7 +7,8 @@
     "dev": "astro dev --port 8765",
     "build": "astro build",
     "preview": "astro preview --port 8765",
-    "check": "node tools/check-site.mjs"
+    "check": "node tools/check-site.mjs",
+    "sync:hashnode": "node tools/sync-hashnode.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

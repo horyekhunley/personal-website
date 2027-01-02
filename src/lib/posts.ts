@@ -9,6 +9,7 @@ interface RawPost {
   brief?: string;
   contentMarkdown?: string;
   content?: string;
+  coverImage?: string;
   dateAdded?: string;
   createdAt?: string;
   updatedAt?: string;
@@ -24,6 +25,7 @@ export interface Post {
   title: string;
   brief: string;
   content: string;
+  coverImage?: string;
   date: Date;
   updatedAt: Date;
   readTime: number;
@@ -63,12 +65,17 @@ function normalizePost(item: RawPost): Post {
       ? Math.round(parsedReadTime)
       : Math.max(1, Math.round(wordCount / 200));
 
+  const coverImage = typeof item.coverImage === 'string' && item.coverImage.trim()
+    ? item.coverImage.trim()
+    : undefined;
+
   return {
     id: String(item.id || item._id || item.cuid || item.slug),
     slug: String(item.slug),
     title: String(item.title),
     brief: String(item.brief || '').trim(),
     content,
+    coverImage,
     date,
     updatedAt,
     readTime,

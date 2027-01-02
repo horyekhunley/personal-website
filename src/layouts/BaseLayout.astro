@@ -10,6 +10,7 @@ interface Props {
   path: string;
   current?: string;
   ogType?: 'website' | 'article';
+  ogImage?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
 }
@@ -20,12 +21,15 @@ const {
   path,
   current = '',
   ogType = 'website',
+  ogImage: customOgImage,
   noindex = false,
   jsonLd,
 } = Astro.props;
 
 const canonicalUrl = new URL(path, Astro.site).toString();
-const ogImage = 'https://mahbubbello.com/assets/og-image.png';
+const ogImage = customOgImage
+  ? new URL(customOgImage, Astro.site).toString()
+  : 'https://mahbubbello.com/assets/og-image.png';
 ---
 <!doctype html>
 <html lang="en" class="no-theme-transition">
