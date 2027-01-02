@@ -1,0 +1,160 @@
+{
+  "categories": [
+    {
+      "name": "Leadership & Biography",
+      "books": [
+        {
+          "title": "A Long Walk to Freedom",
+          "author": "Nelson Mandela",
+          "url": "https://www.amazon.com/Long-Walk-Freedom-Autobiography-Mandela/dp/0316548189",
+          "cover": "assets/books/book-01.svg",
+          "summary": "The autobiography of one of the greatest leaders of our time. Mandela's journey from activist to president offers profound lessons on resilience, forgiveness, and leadership."
+        },
+        {
+          "title": "Leadership",
+          "author": "Brian Tracy",
+          "url": "https://www.amazon.com/Leadership-Brian-Tracy/dp/0814436323",
+          "cover": "assets/books/book-02.svg",
+          "summary": "A comprehensive guide to developing leadership skills with practical strategies for inspiring teams, making decisions, and achieving extraordinary results."
+        },
+        {
+          "title": "Born a Crime",
+          "author": "Trevor Noah",
+          "url": "https://www.amazon.com/Born-Crime-Stories-African-Childhood/dp/0399588175",
+          "cover": "assets/books/book-03.svg",
+          "summary": "A memoir about growing up in South Africa during apartheid, offering insights into resilience, identity, and the power of humor."
+        }
+      ]
+    },
+    {
+      "name": "Technology & Business",
+      "books": [
+        {
+          "title": "Hit Refresh",
+          "author": "Satya Nadella",
+          "url": "https://www.amazon.com/Hit-Refresh-Rediscover-Microsofts-Everyone/dp/0062652508",
+          "cover": "assets/books/book-04.svg",
+          "summary": "Microsoft's CEO shares his vision for technology's role in society and the cultural transformation of Microsoft."
+        },
+        {
+          "title": "Business at the Speed of Thought",
+          "author": "Bill Gates",
+          "url": "https://www.amazon.com/Business-Speed-Thought-Succeeding-Economy/dp/0446525685",
+          "cover": "assets/books/book-05.svg",
+          "summary": "Explores how digital technology can solve business problems in fundamentally new ways."
+        },
+        {
+          "title": "Zero to One",
+          "author": "Peter Thiel",
+          "url": "https://www.amazon.com/Zero-One-Notes-Startups-Future/dp/0804139296",
+          "cover": "assets/books/book-06.svg",
+          "summary": "Shows how to find singular ways to create genuinely new things. Essential reading for builders and innovators."
+        },
+        {
+          "title": "The Four",
+          "author": "Scott Galloway",
+          "url": "https://www.amazon.com/Four-Hidden-DNA-Amazon-Facebook/dp/0735213658",
+          "cover": "assets/books/book-07.svg",
+          "summary": "An analysis of Amazon, Apple, Facebook, and Google and how they reshaped modern commerce and technology."
+        }
+      ]
+    },
+    {
+      "name": "Psychology & Human Behavior",
+      "books": [
+        {
+          "title": "You're Not So Smart",
+          "author": "David McRaney",
+          "url": "https://www.amazon.com/You-Are-Not-So-Smart/dp/1592407366",
+          "cover": "assets/books/book-08.svg",
+          "summary": "A fascinating exploration of cognitive biases and self-delusion."
+        },
+        {
+          "title": "Why Men Don't Listen and Women Can't Read Maps",
+          "author": "Allan and Barbara Pease",
+          "url": "https://www.amazon.com/Why-Men-Dont-Listen-Women/dp/0767907310",
+          "cover": "assets/books/book-09.svg",
+          "summary": "An insightful look at communication differences and human behavior."
+        }
+      ]
+    },
+    {
+      "name": "Personal Development & Philosophy",
+      "books": [
+        {
+          "title": "The Subtle Art of Not Giving a F*ck",
+          "author": "Mark Manson",
+          "url": "https://www.amazon.com/Subtle-Art-Not-Giving-Counterintuitive/dp/0062457713",
+          "cover": "assets/books/book-10.svg",
+          "summary": "A counterintuitive approach to living a good life by focusing on fewer, more important things."
+        },
+        {
+          "title": "Emerge",
+          "author": "Shobowale Lukman David",
+          "url": "https://www.amazon.com/Emerge-Shobowale-Lukman-David/dp/1543956947",
+          "cover": "assets/books/book-11.svg",
+          "summary": "Practical insights for overcoming challenges and achieving your potential."
+        },
+        {
+          "title": "The Alchemist",
+          "author": "Paulo Coelho",
+          "url": "https://www.amazon.com/Alchemist-Paulo-Coelho/dp/0062315005",
+          "cover": "assets/books/book-12.svg",
+          "summary": "A timeless tale about pursuing your personal legend and finding purpose."
+        },
+        {
+          "title": "The Secret Letters of the Monk Who Sold His Ferrari",
+          "author": "Robin Sharma",
+          "url": "https://www.amazon.com/Secret-Letters-Monk-Sold-Ferrari/dp/0062514547",
+          "cover": "assets/books/book-13.svg",
+          "summary": "Timeless principles for personal mastery and growth."
+        }
+      ]
+    },
+    {
+      "name": "Data Science & Critical Thinking",
+      "books": [
+        {
+          "title": "Factfulness",
+          "author": "Hans Rosling",
+          "url": "https://www.amazon.com/Factfulness-Reasons-World-Things-Better/dp/1250107814",
+          "cover": "assets/books/book-14.svg",
+          "summary": "Ten reasons we're wrong about the world—and why systematic data-driven thinking matters."
+        }
+      ]
+    },
+    {
+      "name": "Fiction, Politics & History",
+      "books": [
+        {
+          "title": "Half of a Yellow Sun",
+          "author": "Chimamanda Ngozi Adichie",
+          "url": "https://www.amazon.com/Half-Yellow-Sun-Chimamanda-Adichie/dp/1400095204",
+          "cover": "assets/books/book-15.svg",
+          "summary": "A powerful novel about the Nigerian Civil War, love, and survival in 1960s Nigeria."
+        },
+        {
+          "title": "The President Is Missing",
+          "author": "James Patterson and Bill Clinton",
+          "url": "https://www.amazon.com/President-Missing-Novel-Bill-Clinton/dp/0316412694",
+          "cover": "assets/books/book-16.svg",
+          "summary": "A political thriller of power, politics, and national security."
+        },
+        {
+          "title": "Unhinged",
+          "author": "Omarosa Manigault Newman",
+          "url": "https://www.amazon.com/Unhinged-Insiders-Account-Trump-House/dp/1501179713",
+          "cover": "assets/books/book-17.svg",
+          "summary": "An insider's account of the Trump White House."
+        },
+        {
+          "title": "Nigeria",
+          "author": "Douglas A. Phillips",
+          "url": "https://www.amazon.com/Nigeria-Exploring-Countries-Douglas-Phillips/dp/1422221490",
+          "cover": "assets/books/book-18.svg",
+          "summary": "An exploration of Nigeria's rich history, diverse cultures, and political landscape."
+        }
+      ]
+    }
+  ]
+}

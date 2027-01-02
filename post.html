@@ -11,16 +11,20 @@
     <meta property="og:type" content="article">
     <meta property="og:title" id="og-title" content="Article - Mahbub Bello">
     <meta property="og:description" id="og-description" content="Read this article on Mahbub Bello's blog.">
-    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" id="twitter-title" content="Article - Mahbub Bello">
     <meta property="twitter:description" id="twitter-description" content="Read this article on Mahbub Bello's blog.">
-    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/assets/og-image.png">
     <link rel="canonical" id="canonical-url" href="https://mahbubbello.com/post.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,6 +33,7 @@
     <link rel="stylesheet" href="post.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
 
     <header class="site-header">
@@ -37,7 +42,7 @@
             <div class="nav-right">
                 <ul id="nav-links" class="nav-links">
                     <li><a href="projects.html">Projects</a></li>
-                    <li><a href="blog.html" class="active">Blog</a></li>
+                    <li><a href="blog.html" class="active" aria-current="page">Blog</a></li>
                     <li><a href="books.html">Books</a></li>
                     <li><a href="quotes.html">Quotes</a></li>
                     <li><a href="bio.html">Bio</a></li>
@@ -48,7 +53,7 @@
         </nav>
     </header>
 
-    <main class="page-container">
+    <main id="main-content" class="page-container">
         <div id="post-loading" class="blog-loading" role="status" aria-live="polite">
             <div class="loading-spinner"></div>
             <p>Loading article...</p>

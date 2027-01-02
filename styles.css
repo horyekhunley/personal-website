@@ -63,7 +63,7 @@
     --bg-header: rgba(15, 17, 23, 0.88);
     --text-primary: #f4f4f5;
     --text-secondary: #a1a1aa;
-    --text-muted: #71717a;
+    --text-muted: #9ca3af;
     --accent: #9d86f2;
     --accent-hover: #b4a2f7;
     --accent-soft: rgba(157, 134, 242, 0.14);
@@ -207,6 +207,31 @@ a:hover {
 
 .nav-toggle {
     display: none;
+}
+
+/* Skip Link & Global Focus Styles */
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0.75rem;
+    z-index: 300;
+    padding: 0.6rem 1rem;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    left: 1rem;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+:is(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 /* Main Page Container */
@@ -983,6 +1008,200 @@ a:hover {
 }
 .featured-projects .project-card > p {
     grid-column: 1 / -1;
+}
+.featured-projects .projects-grid {
+    min-height: 170px;
+}
+
+/* Hero icon buttons & copy-email */
+.btn-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Filterable Projects Grid */
+.projects-filter-bar,
+.books-filter-bar,
+.quotes-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.projects-grid-full {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+    min-height: 220px;
+}
+
+.project-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.85rem;
+}
+
+.project-topic-pill {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+}
+
+.project-highlight {
+    margin-top: 0.75rem;
+    font-size: 0.84rem;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.project-card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.projects-count {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+}
+
+/* Bio Certifications, Skills & Actions */
+.bio-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.9rem;
+}
+
+.cert-card {
+    padding: 1rem 1.15rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.cert-card h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.98rem;
+    color: var(--text-primary);
+}
+
+.cert-meta {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+}
+
+.skill-group {
+    padding: 0.95rem 1.05rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.skill-group h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+}
+
+.skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+/* Books & Quotes Enhancements */
+.books-content {
+    min-height: 300px;
+}
+
+.book-category[hidden],
+.quote-category[hidden] {
+    display: none;
+}
+
+.quote-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.quote-footer .quote-author {
+    margin: 0;
+}
+
+.quote-copy-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    padding: 0.25rem 0.6rem;
+    font-size: 0.78rem;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.quote-copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+@media print {
+    .site-header,
+    .site-footer,
+    .skip-link,
+    .bio-actions {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff;
+        color: #111111;
+    }
+
+    .page-container {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .bio-section,
+    .education-item,
+    .experience-item,
+    .cert-card,
+    .skill-group {
+        box-shadow: none;
+        border: 1px solid #d4d4d8;
+        break-inside: avoid;
+    }
 }
 
 

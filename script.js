@@ -1,17 +1,31 @@
 // Theme toggle, mobile navigation, and homepage latest posts preview
+function applyThemeColorMeta(theme) {
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        document.head.appendChild(meta);
+    }
+    meta.content = theme === 'dark' ? '#0f1117' : '#fafaf9';
+}
+
 (function () {
     let savedTheme;
     try { savedTheme = localStorage.getItem('theme'); } catch (_) {}
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', initialTheme);
+    applyThemeColorMeta(initialTheme);
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
     initThemeToggle();
     initMobileNav();
+    initCopyButtons();
     loadLatestPostsPreview();
     loadProjects();
+    loadBooks();
+    initQuotes();
 });
 
 function initThemeToggle() {
@@ -30,6 +44,7 @@ function initThemeToggle() {
     btn.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
+        applyThemeColorMeta(next);
         try { localStorage.setItem('theme', next); } catch (_) {}
         updateButton(next);
     });
@@ -161,8 +176,55 @@ async function loadLatestPostsPreview() {
     }
 }
 
+function initCopyButtons() {
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const value = btn.dataset.copyText;
+            const original = btn.dataset.originalLabel || btn.textContent;
+            btn.dataset.originalLabel = original;
+            try {
+                await navigator.clipboard.writeText(value);
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = original; }, 1800);
+            } catch {
+                btn.textContent = value;
+                setTimeout(() => { btn.textContent = original; }, 2500);
+            }
+        });
+    });
+}
+
+function renderProjectCard(project, headingTag, showExtras) {
+    const topics = Array.isArray(project.topics) ? project.topics : [];
+    const topicsHtml = showExtras && topics.length
+        ? `<div class="project-topics">${topics.map((t) => `<span class="project-topic-pill">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+    const highlightHtml = showExtras && project.highlight
+        ? `<p class="project-highlight">${escapeHtml(project.highlight)}</p>`
+        : '';
+    const linksHtml = showExtras
+        ? `<div class="project-card-links">
+                <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">GitHub →</a>
+                ${project.demoUrl ? `<a href="${escapeHtml(project.demoUrl)}" target="_blank" rel="noopener noreferrer">Live demo →</a>` : ''}
+           </div>`
+        : '';
+    return `
+        <article class="project-card">
+            <img class="project-thumbnail" src="${escapeHtml(project.thumbnail)}" alt="" width="320" height="160" loading="lazy">
+            <div class="project-header">
+                <${headingTag}><a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.name)}</a></${headingTag}>
+                <span class="project-lang">${escapeHtml(project.language)}</span>
+            </div>
+            <p>${escapeHtml(project.description)}</p>
+            ${highlightHtml}
+            ${topicsHtml}
+            ${linksHtml}
+        </article>
+    `;
+}
+
 async function loadProjects() {
-    const grids = Array.from(document.querySelectorAll('.projects-grid[data-projects-source]'));
+    const grids = Array.from(document.querySelectorAll('.projects-grid[data-projects-source], .projects-grid-full[data-projects-source]'));
     if (!grids.length) return;
 
     try {
@@ -174,29 +236,69 @@ async function loadProjects() {
         grids.forEach((grid) => {
             const mode = grid.dataset.projectsSource;
             const headingTag = grid.dataset.headingLevel === 'h2' ? 'h2' : 'h3';
-            const projects = mode === 'featured'
+            const isFullGrid = grid.classList.contains('projects-grid-full');
+            const filterBar = document.getElementById(grid.dataset.filtersId || '');
+            const countEl = document.getElementById(grid.dataset.countId || '');
+
+            const baseProjects = mode === 'featured'
                 ? allProjects
                     .filter((project) => project.featured)
                     .sort((a, b) => (a.featuredOrder || 999) - (b.featuredOrder || 999))
                 : allProjects;
 
-            if (!projects.length) {
-                grid.innerHTML = '<article class="project-card"><p>No projects found. Browse all repositories on <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>.</p></article>';
+            const renderFiltered = (activeFilter) => {
+                const visible = activeFilter === 'all'
+                    ? baseProjects
+                    : baseProjects.filter((project) =>
+                        project.language === activeFilter ||
+                        (Array.isArray(project.topics) && project.topics.includes(activeFilter))
+                    );
+
+                if (countEl) {
+                    countEl.textContent = activeFilter === 'all'
+                        ? `Showing all ${visible.length} projects`
+                        : `Showing ${visible.length} of ${baseProjects.length} projects matching "${activeFilter}"`;
+                }
+
+                if (!visible.length) {
+                    grid.innerHTML = '<article class="project-card"><p>No matching projects. Browse all repositories on <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>.</p></article>';
+                } else {
+                    grid.innerHTML = visible.map((project) => renderProjectCard(project, headingTag, isFullGrid)).join('');
+                }
                 grid.dispatchEvent(new Event('projects:rendered'));
-                return;
+            };
+
+            if (filterBar && baseProjects.length) {
+                const topicSet = new Set();
+                const langSet = new Set();
+                baseProjects.forEach((project) => {
+                    if (project.language) langSet.add(project.language);
+                    if (Array.isArray(project.topics)) project.topics.forEach((t) => topicSet.add(t));
+                });
+                const filterValues = ['all', ...topicSet, ...langSet];
+                let activeFilter = 'all';
+
+                const renderPills = () => {
+                    filterBar.innerHTML = filterValues.map((value) => {
+                        const label = value === 'all' ? `All (${baseProjects.length})` : value;
+                        const active = activeFilter === value;
+                        return `<button type="button" class="filter-pill${active ? ' active' : ''}" data-filter="${escapeHtml(value)}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
+                    }).join('');
+
+                    filterBar.querySelectorAll('.filter-pill').forEach((pill) => {
+                        pill.addEventListener('click', () => {
+                            activeFilter = pill.dataset.filter;
+                            renderPills();
+                            Array.from(filterBar.querySelectorAll('.filter-pill')).find((el) => el.dataset.filter === activeFilter)?.focus();
+                            renderFiltered(activeFilter);
+                        });
+                    });
+                };
+
+                renderPills();
             }
 
-            grid.innerHTML = projects.map((project) => `
-                <article class="project-card">
-                    <img class="project-thumbnail" src="${escapeHtml(project.thumbnail)}" alt="" width="320" height="160" loading="lazy">
-                    <div class="project-header">
-                        <${headingTag}><a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.name)}</a></${headingTag}>
-                        <span class="project-lang">${escapeHtml(project.language)}</span>
-                    </div>
-                    <p>${escapeHtml(project.description)}</p>
-                </article>
-            `).join('');
-            grid.dispatchEvent(new Event('projects:rendered'));
+            renderFiltered('all');
         });
     } catch (err) {
         console.error('Failed to load projects.json:', err);
@@ -204,6 +306,133 @@ async function loadProjects() {
             grid.innerHTML = '<article class="project-card"><p>Unable to load projects right now. Browse all repositories on <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>.</p></article>';
             grid.dispatchEvent(new Event('projects:rendered'));
         });
+    }
+}
+
+async function loadBooks() {
+    const container = document.getElementById('books-content');
+    if (!container) return;
+
+    const filterBar = document.getElementById('books-filters');
+    try {
+        const response = await fetch('./books.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const categories = Array.isArray(data.categories) ? data.categories : [];
+        const totalBooks = categories.reduce((sum, cat) => sum + (cat.books?.length || 0), 0);
+
+        container.innerHTML = categories.map((cat) => `
+            <section class="book-category" data-category="${escapeHtml(cat.name)}">
+                <h2>${escapeHtml(cat.name)}</h2>
+                ${(cat.books || []).map((book) => `
+                    <div class="book-item">
+                        <img class="book-thumbnail" src="${escapeHtml(book.cover)}" alt="" width="144" height="220" loading="lazy">
+                        <div class="book-details">
+                            <h3><a href="${escapeHtml(book.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(book.title)}</a></h3>
+                            <p class="book-author">by ${escapeHtml(book.author)}</p>
+                            <p>${escapeHtml(book.summary)}</p>
+                        </div>
+                    </div>
+                `).join('')}
+            </section>
+        `).join('');
+
+        if (filterBar && categories.length) {
+            const values = ['all', ...categories.map((cat) => cat.name)];
+            let active = 'all';
+            const applyFilter = () => {
+                container.querySelectorAll('.book-category').forEach((section) => {
+                    section.hidden = active !== 'all' && section.dataset.category !== active;
+                });
+            };
+            const renderPills = () => {
+                filterBar.innerHTML = values.map((val) => {
+                    const label = val === 'all' ? `All (${totalBooks})` : val;
+                    const isActive = active === val;
+                    return `<button type="button" class="filter-pill${isActive ? ' active' : ''}" data-category="${escapeHtml(val)}" aria-pressed="${isActive}">${escapeHtml(label)}</button>`;
+                }).join('');
+                filterBar.querySelectorAll('.filter-pill').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        active = btn.dataset.category;
+                        renderPills();
+                        Array.from(filterBar.querySelectorAll('.filter-pill')).find((el) => el.dataset.category === active)?.focus();
+                        applyFilter();
+                    });
+                });
+            };
+            renderPills();
+        }
+    } catch (err) {
+        console.error('Failed to load books.json:', err);
+        container.innerHTML = '<div class="book-category"><p>Unable to load books right now. Please refresh to try again.</p></div>';
+    }
+}
+
+function initQuotes() {
+    const container = document.querySelector('.quotes-content');
+    if (!container) return;
+
+    const filterBar = document.getElementById('quotes-filters');
+    const sections = Array.from(container.querySelectorAll('.quote-category'));
+
+    sections.forEach((section) => {
+        const heading = section.querySelector('h2');
+        if (heading) section.dataset.category = heading.textContent.trim();
+
+        section.querySelectorAll('.quote-item').forEach((item) => {
+            const quote = item.querySelector('blockquote')?.textContent.trim() || '';
+            const author = item.querySelector('.quote-author');
+            if (!quote || !author || item.querySelector('.quote-copy-btn')) return;
+
+            const footer = document.createElement('div');
+            footer.className = 'quote-footer';
+            author.parentNode.insertBefore(footer, author);
+            footer.appendChild(author);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quote-copy-btn';
+            btn.textContent = 'Copy';
+            btn.setAttribute('aria-label', `Copy quote by ${author.textContent.replace(/^—\s*/, '')}`);
+            btn.addEventListener('click', async () => {
+                const payload = `${quote} ${author.textContent.trim()}`;
+                try {
+                    await navigator.clipboard.writeText(payload);
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+                } catch {
+                    btn.textContent = 'Failed';
+                    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+                }
+            });
+            footer.appendChild(btn);
+        });
+    });
+
+    if (filterBar && sections.length) {
+        const values = ['all', ...sections.map((s) => s.dataset.category).filter(Boolean)];
+        let active = 'all';
+        const applyFilter = () => {
+            sections.forEach((section) => {
+                section.hidden = active !== 'all' && section.dataset.category !== active;
+            });
+        };
+        const renderPills = () => {
+            filterBar.innerHTML = values.map((val) => {
+                const label = val === 'all' ? 'All' : val;
+                const isActive = active === val;
+                return `<button type="button" class="filter-pill${isActive ? ' active' : ''}" data-category="${escapeHtml(val)}" aria-pressed="${isActive}">${escapeHtml(label)}</button>`;
+            }).join('');
+            filterBar.querySelectorAll('.filter-pill').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    active = btn.dataset.category;
+                    renderPills();
+                    filterBar.querySelector(`[data-category="${active.replace(/"/g, '\\"')}"]`)?.focus();
+                    applyFilter();
+                });
+            });
+        };
+        renderPills();
     }
 }
 

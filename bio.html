@@ -11,21 +11,53 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Bio - Mahbub Bello">
     <meta property="og:description" content="Biography, education, and experience of Mahbub Oyekunle Bello - Data Scientist &amp; AI Engineer.">
-    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="Bio - Mahbub Bello">
     <meta property="twitter:description" content="Biography, education, and experience of Mahbub Oyekunle Bello - Data Scientist &amp; AI Engineer.">
-    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/assets/og-image.png">
     <link rel="canonical" href="https://mahbubbello.com/bio.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Mahbub Oyekunle Bello",
+      "alternateName": "Mahbub Bello",
+      "jobTitle": "Data Scientist & AI Engineer",
+      "url": "https://mahbubbello.com/bio.html",
+      "image": "https://mahbubbello.com/assets/og-image.png",
+      "email": "mailto:mahbubbello@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Coventry",
+        "addressCountry": "GB"
+      },
+      "alumniOf": [
+        { "@type": "CollegeOrUniversity", "name": "University of Hull" },
+        { "@type": "Organization", "name": "AltSchool Africa" },
+        { "@type": "CollegeOrUniversity", "name": "University of Ilorin" }
+      ],
+      "sameAs": [
+        "https://github.com/horyekhunley",
+        "https://www.linkedin.com/in/mahbub-bello",
+        "https://www.twitter.com/mahbub_bello"
+      ]
+    }
+    </script>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
         <nav class="nav-container" aria-label="Primary">
             <a href="index.html" class="nav-brand"><img src="assets/portrait-logo.webp" alt="" width="36" height="36"> <span>Mahbub Bello</span></a>
@@ -35,7 +67,7 @@
                     <li><a href="blog.html">Blog</a></li>
                     <li><a href="books.html">Books</a></li>
                     <li><a href="quotes.html">Quotes</a></li>
-                    <li><a href="bio.html" class="active">Bio</a></li>
+                    <li><a href="bio.html" class="active" aria-current="page">Bio</a></li>
                 </ul>
                 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
                 <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
@@ -43,10 +75,15 @@
         </nav>
     </header>
 
-    <main class="page-container">
+    <main id="main-content" class="page-container">
         <div class="page-header">
             <h1>Biography</h1>
-            <p class="page-subtitle">Data Scientist &amp; AI Engineer · United Kingdom</p>
+            <p class="page-subtitle">Data Scientist &amp; AI Engineer · Coventry, United Kingdom</p>
+            <div class="bio-actions">
+                <button type="button" class="btn-primary" onclick="window.print()">Print / Save CV</button>
+                <a href="mailto:mahbubbello@gmail.com" class="btn-secondary">Email Me</a>
+                <a href="projects.html" class="btn-secondary">View Projects</a>
+            </div>
         </div>
 
         <div class="bio-content">
@@ -73,7 +110,68 @@
                 <div class="education-item">
                     <h3>B.Eng Chemical Engineering</h3>
                     <p class="institution">University of Ilorin · 2019</p>
-                    <p>Foundation in engineering mathematics, computer applications, and process engineering.</p>
+                    <p>Foundation in engineering mathematics, computer applications, and process engineering. Dissertation: "Synthesis of Polystyrene Sulphonate Resins for Water Purification."</p>
+                </div>
+            </section>
+
+            <section class="bio-section">
+                <h2>Certifications</h2>
+                <div class="cert-grid">
+                    <div class="cert-card">
+                        <h3>Train &amp; Fine-Tune LLMs for Production</h3>
+                        <p class="cert-meta">Gen AI 360 (Activeloop, TowardsAI &amp; Intel) · Nov 2024</p>
+                    </div>
+                    <div class="cert-card">
+                        <h3>RAG for Production with LangChain &amp; LlamaIndex</h3>
+                        <p class="cert-meta">Gen AI 360 (Activeloop, TowardsAI &amp; Intel) · Nov 2024</p>
+                    </div>
+                    <div class="cert-card">
+                        <h3>LangChain &amp; Vector Databases in Production</h3>
+                        <p class="cert-meta">Gen AI 360 (Activeloop, TowardsAI &amp; Intel) · Oct 2024</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bio-section">
+                <h2>Technical Skills</h2>
+                <div class="skills-grid">
+                    <div class="skill-group">
+                        <h3>AI &amp; Machine Learning</h3>
+                        <div class="skill-pills">
+                            <span class="tag-pill">PyTorch</span>
+                            <span class="tag-pill">TensorFlow</span>
+                            <span class="tag-pill">scikit-learn</span>
+                            <span class="tag-pill">LLMs &amp; RAG</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h3>Backend &amp; APIs</h3>
+                        <div class="skill-pills">
+                            <span class="tag-pill">Python</span>
+                            <span class="tag-pill">Java</span>
+                            <span class="tag-pill">Node.js</span>
+                            <span class="tag-pill">Go</span>
+                            <span class="tag-pill">REST &amp; gRPC</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h3>Data &amp; Databases</h3>
+                        <div class="skill-pills">
+                            <span class="tag-pill">PostgreSQL</span>
+                            <span class="tag-pill">MySQL</span>
+                            <span class="tag-pill">MongoDB</span>
+                            <span class="tag-pill">ETL &amp; Spark</span>
+                        </div>
+                    </div>
+                    <div class="skill-group">
+                        <h3>Cloud &amp; Practices</h3>
+                        <div class="skill-pills">
+                            <span class="tag-pill">Docker</span>
+                            <span class="tag-pill">Kubernetes</span>
+                            <span class="tag-pill">Git &amp; GitHub</span>
+                            <span class="tag-pill">Agile / Scrum</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 

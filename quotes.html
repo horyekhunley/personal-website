@@ -10,21 +10,26 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Quotes - Mahbub Bello">
     <meta property="og:description" content="Inspiring quotes and thoughts collected by Mahbub Bello on technology, learning, and life.">
-    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="Quotes - Mahbub Bello">
     <meta property="twitter:description" content="Inspiring quotes and thoughts collected by Mahbub Bello on technology, learning, and life.">
-    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/assets/og-image.png">
     <link rel="canonical" href="https://mahbubbello.com/quotes.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
         <nav class="nav-container" aria-label="Primary">
             <a href="index.html" class="nav-brand"><img src="assets/portrait-logo.webp" alt="" width="36" height="36"> <span>Mahbub Bello</span></a>
@@ -33,7 +38,7 @@
                     <li><a href="projects.html">Projects</a></li>
                     <li><a href="blog.html">Blog</a></li>
                     <li><a href="books.html">Books</a></li>
-                    <li><a href="quotes.html" class="active">Quotes</a></li>
+                    <li><a href="quotes.html" class="active" aria-current="page">Quotes</a></li>
                     <li><a href="bio.html">Bio</a></li>
                 </ul>
                 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">🌙</button>
@@ -42,11 +47,13 @@
         </nav>
     </header>
 
-    <main class="page-container">
+    <main id="main-content" class="page-container">
         <div class="page-header">
             <h1>Quotes</h1>
             <p class="page-subtitle">A collection of thoughts and quotes that have influenced my perspective on technology, learning, and life.</p>
         </div>
+
+        <div id="quotes-filters" class="quotes-filter-bar" role="group" aria-label="Filter quotes by category"></div>
 
         <div class="quotes-content">
             <section class="quote-category">

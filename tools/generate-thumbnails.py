@@ -71,8 +71,11 @@ def book_svg(title, author, i):
 </svg>
 '''
 
-books = (ROOT / "books.html").read_text()
-for i, match in enumerate(re.finditer(r'<div class="book-item">\s*<h3><a[^>]*>(.*?)</a></h3>\s*<p class="book-author">by (.*?)</p>', books, re.S)):
-    from html import unescape
-    title, author = unescape(match[1]), unescape(match[2])
-    (ROOT / "assets/books" / f"book-{i+1:02}.svg").write_text(book_svg(title, author, i))
+import json
+
+books_data = json.loads((ROOT / "books.json").read_text())
+i = 0
+for category in books_data.get("categories", []):
+    for book in category.get("books", []):
+        i += 1
+        (ROOT / "assets/books" / f"book-{i:02}.svg").write_text(book_svg(book["title"], book["author"], i - 1))

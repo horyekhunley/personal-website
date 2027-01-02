@@ -11,27 +11,33 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Projects - Mahbub Bello">
     <meta property="og:description" content="Selected AI, Machine Learning, and Software Engineering projects by Mahbub Oyekunle Bello.">
-    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="Projects - Mahbub Bello">
     <meta property="twitter:description" content="Selected AI, Machine Learning, and Software Engineering projects by Mahbub Oyekunle Bello.">
-    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/assets/og-image.png">
     <link rel="canonical" href="https://mahbubbello.com/projects.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preload" href="projects.json" as="fetch" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
         <nav class="nav-container" aria-label="Primary">
             <a href="index.html" class="nav-brand"><img src="assets/portrait-logo.webp" alt="" width="36" height="36"> <span>Mahbub Bello</span></a>
             <div class="nav-right">
                 <ul id="nav-links" class="nav-links">
-                    <li><a href="projects.html" class="active">Projects</a></li>
+                    <li><a href="projects.html" class="active" aria-current="page">Projects</a></li>
                     <li><a href="blog.html">Blog</a></li>
                     <li><a href="books.html">Books</a></li>
                     <li><a href="quotes.html">Quotes</a></li>
@@ -43,22 +49,21 @@
         </nav>
     </header>
 
-    <main class="page-container">
+    <main id="main-content" class="page-container">
         <div class="page-header">
             <h1>Projects</h1>
             <p class="page-subtitle">Open-source work in AI/ML, LLMs, backend APIs, and developer tools. Browse all repositories on <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
         </div>
 
-        <div class="project-carousel" data-project-carousel>
-            <div class="carousel-controls" hidden>
-                <button type="button" class="carousel-prev" aria-label="Previous projects">←</button>
-                <button type="button" class="carousel-next" aria-label="Next projects">→</button>
-            </div>
-            <div class="projects-grid" tabindex="0" aria-label="Scrollable projects" data-projects-source="all" data-heading-level="h2">
-                <article class="project-card">
-                    <p>Loading projects…</p>
-                </article>
-            </div>
+        <section aria-label="Filter projects">
+            <div id="project-filters" class="projects-filter-bar" role="group" aria-label="Filter projects by topic or language"></div>
+            <p id="projects-count" class="projects-count" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="projects-grid-full" data-projects-source="all" data-heading-level="h2" data-filters-id="project-filters" data-count-id="projects-count">
+            <article class="project-card">
+                <p>Loading projects…</p>
+            </article>
         </div>
     </main>
 

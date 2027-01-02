@@ -12,22 +12,50 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Mahbub Bello - Data Scientist &amp; AI Engineer">
     <meta property="og:description" content="Data Scientist &amp; AI Engineer in the United Kingdom specializing in LLM applications and scalable AI platforms.">
-    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="Mahbub Bello - Data Scientist &amp; AI Engineer">
     <meta property="twitter:description" content="Data Scientist &amp; AI Engineer in the United Kingdom specializing in LLM applications and scalable AI platforms.">
-    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/assets/og-image.png">
     <link rel="canonical" href="https://mahbubbello.com/">
 
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preload" href="projects.json" as="fetch" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Mahbub Oyekunle Bello",
+      "alternateName": "Mahbub Bello",
+      "jobTitle": "Data Scientist & AI Engineer",
+      "url": "https://mahbubbello.com/",
+      "image": "https://mahbubbello.com/assets/og-image.png",
+      "email": "mailto:mahbubbello@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Coventry",
+        "addressCountry": "GB"
+      },
+      "sameAs": [
+        "https://github.com/horyekhunley",
+        "https://www.linkedin.com/in/mahbub-bello",
+        "https://www.twitter.com/mahbub_bello"
+      ]
+    }
+    </script>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
         <nav class="nav-container" aria-label="Primary">
             <a href="index.html" class="nav-brand"><img src="assets/portrait-logo.webp" alt="" width="36" height="36"> <span>Mahbub Bello</span></a>
@@ -45,18 +73,29 @@
         </nav>
     </header>
 
-    <main class="page-container">
+    <main id="main-content" class="page-container">
         <section class="hero">
-            <img src="profile.webp" alt="Mahbub Oyekunle Bello - Data Scientist and AI Engineer" class="hero-avatar">
+            <img src="profile.webp" alt="Mahbub Oyekunle Bello - Data Scientist and AI Engineer" class="hero-avatar" width="128" height="128">
             <div class="hero-content">
                 <h1>Mahbub Oyekunle Bello</h1>
-                <p class="hero-role">Data Scientist &amp; AI Engineer | Machine Learning, Generative AI and Predictive Analytics</p>
+                <p class="hero-role">Data Scientist &amp; AI Engineer · Coventry, United Kingdom</p>
+                <p class="hero-bio">Building practical LLM applications, machine learning pipelines, and scalable data platforms—from RAG evaluation and fine-tuning to clean backend APIs.</p>
                 <div class="hero-actions">
                     <a href="projects.html" class="btn-primary">View Projects</a>
                     <a href="blog.html" class="btn-secondary">Read Blog</a>
-                    <a href="https://github.com/horyekhunley" class="btn-secondary" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://www.linkedin.com/in/mahbub-bello" class="btn-secondary" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                    <a href="mailto:mahbubbello@gmail.com" class="btn-secondary">Email</a>
+                    <a href="https://github.com/horyekhunley" class="btn-secondary" target="_blank" rel="noopener noreferrer">
+                        <svg class="btn-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+                        GitHub
+                    </a>
+                    <a href="https://www.linkedin.com/in/mahbub-bello" class="btn-secondary" target="_blank" rel="noopener noreferrer">
+                        <svg class="btn-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854V1.146Zm4.943 12.248V6.169H2.542v7.225h2.401Zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248-.822 0-1.359.54-1.359 1.248 0 .694.521 1.248 1.327 1.248h.016Zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016a5.54 5.54 0 0 1 .016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225h2.4Z"/></svg>
+                        LinkedIn
+                    </a>
+                    <a href="mailto:mahbubbello@gmail.com" class="btn-secondary">
+                        <svg class="btn-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V4Zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2Zm13 2.383-4.708 2.825L15 11.105V5.383Zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741ZM1 11.105l4.708-2.897L1 5.383v5.722Z"/></svg>
+                        Email
+                    </a>
+                    <button type="button" class="btn-secondary" data-copy-text="mahbubbello@gmail.com" aria-label="Copy email address">Copy email</button>
                 </div>
             </div>
         </section>

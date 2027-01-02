@@ -10,21 +10,27 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Books - Mahbub Bello">
     <meta property="og:description" content="Book recommendations and reviews by Mahbub Bello on AI, Technology, and Personal Development.">
-    <meta property="og:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="og:image" content="https://mahbubbello.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="Books - Mahbub Bello">
     <meta property="twitter:description" content="Book recommendations and reviews by Mahbub Bello on AI, Technology, and Personal Development.">
-    <meta property="twitter:image" content="https://mahbubbello.com/profile.webp">
+    <meta property="twitter:image" content="https://mahbubbello.com/assets/og-image.png">
     <link rel="canonical" href="https://mahbubbello.com/books.html">
 
     <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preload" href="books.json" as="fetch" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
         <nav class="nav-container" aria-label="Primary">
             <a href="index.html" class="nav-brand"><img src="assets/portrait-logo.webp" alt="" width="36" height="36"> <span>Mahbub Bello</span></a>
@@ -32,7 +38,7 @@
                 <ul id="nav-links" class="nav-links">
                     <li><a href="projects.html">Projects</a></li>
                     <li><a href="blog.html">Blog</a></li>
-                    <li><a href="books.html" class="active">Books</a></li>
+                    <li><a href="books.html" class="active" aria-current="page">Books</a></li>
                     <li><a href="quotes.html">Quotes</a></li>
                     <li><a href="bio.html">Bio</a></li>
                 </ul>
@@ -42,180 +48,18 @@
         </nav>
     </header>
 
-    <main class="page-container">
+    <main id="main-content" class="page-container">
         <div class="page-header">
             <h1>Books</h1>
             <p class="page-subtitle">Books that have shaped my thinking on technology, leadership, and life. Click any title to view it on Amazon.</p>
         </div>
 
-        <div class="books-content">
-            <section class="book-category">
-                <h2>Leadership &amp; Biography</h2>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-01.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Long-Walk-Freedom-Autobiography-Mandela/dp/0316548189" target="_blank" rel="noopener noreferrer">A Long Walk to Freedom</a></h3>
-                    <p class="book-author">by Nelson Mandela</p>
-                    <p>The autobiography of one of the greatest leaders of our time. Mandela's journey from activist to president offers profound lessons on resilience, forgiveness, and leadership.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-02.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Leadership-Brian-Tracy/dp/0814436323" target="_blank" rel="noopener noreferrer">Leadership</a></h3>
-                    <p class="book-author">by Brian Tracy</p>
-                    <p>A comprehensive guide to developing leadership skills with practical strategies for inspiring teams, making decisions, and achieving extraordinary results.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-03.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Born-Crime-Stories-African-Childhood/dp/0399588175" target="_blank" rel="noopener noreferrer">Born a Crime</a></h3>
-                    <p class="book-author">by Trevor Noah</p>
-                    <p>A memoir about growing up in South Africa during apartheid, offering insights into resilience, identity, and the power of humor.</p>
-                </div>
-                </div>
-            </section>
+        <div id="books-filters" class="books-filter-bar" role="group" aria-label="Filter books by category"></div>
 
-            <section class="book-category">
-                <h2>Technology &amp; Business</h2>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-04.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Hit-Refresh-Rediscover-Microsofts-Everyone/dp/0062652508" target="_blank" rel="noopener noreferrer">Hit Refresh</a></h3>
-                    <p class="book-author">by Satya Nadella</p>
-                    <p>Microsoft's CEO shares his vision for technology's role in society and the cultural transformation of Microsoft.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-05.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Business-Speed-Thought-Succeeding-Economy/dp/0446525685" target="_blank" rel="noopener noreferrer">Business at the Speed of Thought</a></h3>
-                    <p class="book-author">by Bill Gates</p>
-                    <p>Explores how digital technology can solve business problems in fundamentally new ways.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-06.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Zero-One-Notes-Startups-Future/dp/0804139296" target="_blank" rel="noopener noreferrer">Zero to One</a></h3>
-                    <p class="book-author">by Peter Thiel</p>
-                    <p>Shows how to find singular ways to create genuinely new things. Essential reading for builders and innovators.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-07.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Four-Hidden-DNA-Amazon-Facebook/dp/0735213658" target="_blank" rel="noopener noreferrer">The Four</a></h3>
-                    <p class="book-author">by Scott Galloway</p>
-                    <p>An analysis of Amazon, Apple, Facebook, and Google and how they reshaped modern commerce and technology.</p>
-                </div>
-                </div>
-            </section>
-
-            <section class="book-category">
-                <h2>Psychology &amp; Human Behavior</h2>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-08.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/You-Are-Not-So-Smart/dp/1592407366" target="_blank" rel="noopener noreferrer">You're Not So Smart</a></h3>
-                    <p class="book-author">by David McRaney</p>
-                    <p>A fascinating exploration of cognitive biases and self-delusion.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-09.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Why-Men-Dont-Listen-Women/dp/0767907310" target="_blank" rel="noopener noreferrer">Why Men Don't Listen and Women Can't Read Maps</a></h3>
-                    <p class="book-author">by Allan and Barbara Pease</p>
-                    <p>An insightful look at communication differences and human behavior.</p>
-                </div>
-                </div>
-            </section>
-
-            <section class="book-category">
-                <h2>Personal Development &amp; Philosophy</h2>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-10.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Subtle-Art-Not-Giving-Counterintuitive/dp/0062457713" target="_blank" rel="noopener noreferrer">The Subtle Art of Not Giving a F*ck</a></h3>
-                    <p class="book-author">by Mark Manson</p>
-                    <p>A counterintuitive approach to living a good life by focusing on fewer, more important things.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-11.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Emerge-Shobowale-Lukman-David/dp/1543956947" target="_blank" rel="noopener noreferrer">Emerge</a></h3>
-                    <p class="book-author">by Shobowale Lukman David</p>
-                    <p>Practical insights for overcoming challenges and achieving your potential.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-12.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Alchemist-Paulo-Coelho/dp/0062315005" target="_blank" rel="noopener noreferrer">The Alchemist</a></h3>
-                    <p class="book-author">by Paulo Coelho</p>
-                    <p>A timeless tale about pursuing your personal legend and finding purpose.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-13.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Secret-Letters-Monk-Sold-Ferrari/dp/0062514547" target="_blank" rel="noopener noreferrer">The Secret Letters of the Monk Who Sold His Ferrari</a></h3>
-                    <p class="book-author">by Robin Sharma</p>
-                    <p>Timeless principles for personal mastery and growth.</p>
-                </div>
-                </div>
-            </section>
-
-            <section class="book-category">
-                <h2>Data Science &amp; Critical Thinking</h2>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-14.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Factfulness-Reasons-World-Things-Better/dp/1250107814" target="_blank" rel="noopener noreferrer">Factfulness</a></h3>
-                    <p class="book-author">by Hans Rosling</p>
-                    <p>Ten reasons we're wrong about the world—and why systematic data-driven thinking matters.</p>
-                </div>
-                </div>
-            </section>
-
-            <section class="book-category">
-                <h2>Fiction, Politics &amp; History</h2>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-15.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Half-Yellow-Sun-Chimamanda-Adichie/dp/1400095204" target="_blank" rel="noopener noreferrer">Half of a Yellow Sun</a></h3>
-                    <p class="book-author">by Chimamanda Ngozi Adichie</p>
-                    <p>A powerful novel about the Nigerian Civil War, love, and survival in 1960s Nigeria.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-16.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/President-Missing-Novel-Bill-Clinton/dp/0316412694" target="_blank" rel="noopener noreferrer">The President Is Missing</a></h3>
-                    <p class="book-author">by James Patterson and Bill Clinton</p>
-                    <p>A political thriller of power, politics, and national security.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-17.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Unhinged-Insiders-Account-Trump-House/dp/1501179713" target="_blank" rel="noopener noreferrer">Unhinged</a></h3>
-                    <p class="book-author">by Omarosa Manigault Newman</p>
-                    <p>An insider's account of the Trump White House.</p>
-                </div>
-                </div>
-                <div class="book-item">
-                    <img class="book-thumbnail" src="assets/books/book-18.svg" alt="" width="144" height="220" loading="lazy">
-                    <div class="book-details">
-                    <h3><a href="https://www.amazon.com/Nigeria-Exploring-Countries-Douglas-Phillips/dp/1422221490" target="_blank" rel="noopener noreferrer">Nigeria</a></h3>
-                    <p class="book-author">by Douglas A. Phillips</p>
-                    <p>An exploration of Nigeria's rich history, diverse cultures, and political landscape.</p>
-                </div>
-                </div>
-            </section>
+        <div id="books-content" class="books-content">
+            <div class="book-category">
+                <p>Loading bookshelf…</p>
+            </div>
         </div>
     </main>
 
