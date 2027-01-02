@@ -334,7 +334,7 @@ function validatePost(value) {
     post.title = String(post.title || '').trim();
     post.slug = String(post.slug || '').trim().toLowerCase();
     post.contentMarkdown = String(post.contentMarkdown || post.content || '').trim();
-    post.content = post.contentMarkdown;
+    delete post.content;
     post.brief = String(post.brief || '').trim();
     if (!post.title || post.title.length > 180) throw httpError(400, 'Title is required and must be 180 characters or fewer.');
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) throw httpError(400, 'Use a URL slug with lowercase letters, numbers, and hyphens.');

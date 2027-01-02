@@ -1,0 +1,122 @@
+{
+  "projects": [
+    {
+      "name": "spring-rest-postgres",
+      "url": "https://github.com/horyekhunley/spring-rest-postgres",
+      "language": "Java",
+      "thumbnail": "assets/projects/spring-rest-postgres.svg",
+      "description": "Spring Boot and PostgreSQL CRUD API with Flyway migrations and daily reporting on create, update and delete activity.",
+      "featured": true,
+      "featuredOrder": 3
+    },
+    {
+      "name": "courseApi",
+      "url": "https://github.com/horyekhunley/courseApi",
+      "language": "JavaScript",
+      "thumbnail": "assets/projects/courseApi.svg",
+      "description": "Fastify course and enrollment API with HarperDB integration, aggregate reporting and course recommendations.",
+      "featured": false
+    },
+    {
+      "name": "finetuning_tiny_llama",
+      "url": "https://github.com/horyekhunley/finetuning_tiny_llama",
+      "language": "Python",
+      "thumbnail": "assets/projects/finetuning_tiny_llama.svg",
+      "description": "LoRA instruction tuning for TinyLlama with grouped data splits, held-out evaluation and adapter inference.",
+      "featured": true,
+      "featuredOrder": 4
+    },
+    {
+      "name": "crag",
+      "url": "https://github.com/horyekhunley/crag",
+      "language": "Python",
+      "thumbnail": "assets/projects/crag.svg",
+      "description": "Corrective RAG pipeline with LangGraph that grades retrieved documents and falls back to query rewriting and web search.",
+      "featured": true,
+      "featuredOrder": 2
+    },
+    {
+      "name": "census-data-analysis",
+      "url": "https://github.com/horyekhunley/census-data-analysis",
+      "language": "Python",
+      "thumbnail": "assets/projects/census-data-analysis.svg",
+      "description": "Python and SQL workflow for exploring age distributions and group comparisons, with a Streamlit dashboard and synthetic demo data.",
+      "featured": true,
+      "featuredOrder": 5
+    },
+    {
+      "name": "euros_stream",
+      "url": "https://github.com/horyekhunley/euros_stream",
+      "language": "Python",
+      "thumbnail": "assets/projects/euros_stream.svg",
+      "description": "Interactive Euro 2024 shot map and expected goals dashboard with team and player finishing comparisons.",
+      "featured": true,
+      "featuredOrder": 6
+    },
+    {
+      "name": "road-risk-explorer",
+      "url": "https://github.com/horyekhunley/road-risk-explorer",
+      "language": "Python",
+      "thumbnail": "assets/projects/road-risk-explorer.svg",
+      "description": "Exploratory data science and road risk modeling project built in Python.",
+      "featured": true,
+      "featuredOrder": 1
+    },
+    {
+      "name": "building_llm_from_scratch",
+      "url": "https://github.com/horyekhunley/building_llm_from_scratch",
+      "language": "Jupyter",
+      "thumbnail": "assets/projects/building_llm_from_scratch.svg",
+      "description": "Step-by-step implementation of transformer and large language model components from the ground up.",
+      "featured": false
+    },
+    {
+      "name": "fast_blog",
+      "url": "https://github.com/horyekhunley/fast_blog",
+      "language": "Python",
+      "thumbnail": "assets/projects/fast_blog.svg",
+      "description": "Lightweight Python-powered blogging platform and backend API.",
+      "featured": false
+    },
+    {
+      "name": "email_agent",
+      "url": "https://github.com/horyekhunley/email_agent",
+      "language": "Python",
+      "thumbnail": "assets/projects/email_agent.svg",
+      "description": "LangGraph email assistant that triages messages and requests human approval before changing inbox state.",
+      "featured": false
+    },
+    {
+      "name": "ai_book_recommender",
+      "url": "https://github.com/horyekhunley/ai_book_recommender",
+      "language": "Jupyter",
+      "thumbnail": "assets/projects/ai_book_recommender.svg",
+      "description": "Semantic and ML-driven book recommendation system.",
+      "featured": false
+    },
+    {
+      "name": "ai_torch_chatbot",
+      "url": "https://github.com/horyekhunley/ai_torch_chatbot",
+      "language": "Python",
+      "thumbnail": "assets/projects/ai_torch_chatbot.svg",
+      "description": "Conversational AI chatbot built with PyTorch.",
+      "featured": false
+    },
+    {
+      "name": "pedur_api",
+      "url": "https://github.com/horyekhunley/pedur_api",
+      "language": "JavaScript",
+      "thumbnail": "assets/projects/pedur_api.svg",
+      "description": "Backend REST API built with JavaScript/Node.js.",
+      "featured": false
+    },
+    {
+      "name": "omarchist",
+      "url": "https://github.com/horyekhunley/omarchist",
+      "language": "Rust",
+      "thumbnail": "assets/projects/omarchist.svg",
+      "description": "A GUI application for Omarchy written in Rust.",
+      "featured": false
+    }
+  ]
+}

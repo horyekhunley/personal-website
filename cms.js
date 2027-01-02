@@ -250,7 +250,6 @@
             slug: elements.slug.value.trim() || makeSlug(title),
             brief: elements.brief.value.trim(),
             contentMarkdown: content,
-            content,
             tags,
             dateAdded: base.dateAdded || now,
             createdAt: base.createdAt || base.dateAdded || now,

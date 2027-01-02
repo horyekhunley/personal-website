@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initThemeToggle();
     initMobileNav();
     loadLatestPostsPreview();
+    loadProjects();
 });
 
 function initThemeToggle() {
@@ -160,6 +161,52 @@ async function loadLatestPostsPreview() {
     }
 }
 
+async function loadProjects() {
+    const grids = Array.from(document.querySelectorAll('.projects-grid[data-projects-source]'));
+    if (!grids.length) return;
+
+    try {
+        const response = await fetch('./projects.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const allProjects = Array.isArray(data.projects) ? data.projects : [];
+
+        grids.forEach((grid) => {
+            const mode = grid.dataset.projectsSource;
+            const headingTag = grid.dataset.headingLevel === 'h2' ? 'h2' : 'h3';
+            const projects = mode === 'featured'
+                ? allProjects
+                    .filter((project) => project.featured)
+                    .sort((a, b) => (a.featuredOrder || 999) - (b.featuredOrder || 999))
+                : allProjects;
+
+            if (!projects.length) {
+                grid.innerHTML = '<article class="project-card"><p>No projects found. Browse all repositories on <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>.</p></article>';
+                grid.dispatchEvent(new Event('projects:rendered'));
+                return;
+            }
+
+            grid.innerHTML = projects.map((project) => `
+                <article class="project-card">
+                    <img class="project-thumbnail" src="${escapeHtml(project.thumbnail)}" alt="" width="320" height="160" loading="lazy">
+                    <div class="project-header">
+                        <${headingTag}><a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.name)}</a></${headingTag}>
+                        <span class="project-lang">${escapeHtml(project.language)}</span>
+                    </div>
+                    <p>${escapeHtml(project.description)}</p>
+                </article>
+            `).join('');
+            grid.dispatchEvent(new Event('projects:rendered'));
+        });
+    } catch (err) {
+        console.error('Failed to load projects.json:', err);
+        grids.forEach((grid) => {
+            grid.innerHTML = '<article class="project-card"><p>Unable to load projects right now. Browse all repositories on <a href="https://github.com/horyekhunley" target="_blank" rel="noopener noreferrer">GitHub</a>.</p></article>';
+            grid.dispatchEvent(new Event('projects:rendered'));
+        });
+    }
+}
+
 // Native scrolling keeps touch, trackpad and keyboard navigation available.
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-project-carousel]').forEach(carousel => {
@@ -185,6 +232,7 @@ document.addEventListener('DOMContentLoaded', () => {
         previous.addEventListener('click', () => move(-1));
         next.addEventListener('click', () => move(1));
         track.addEventListener('scroll', update, { passive: true });
+        track.addEventListener('projects:rendered', update);
         window.addEventListener('resize', update);
         window.addEventListener('load', update);
         if (typeof ResizeObserver !== 'undefined') {
