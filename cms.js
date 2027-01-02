@@ -132,7 +132,7 @@
         elements.slug.dataset.edited = post.slug ? 'true' : '';
         elements.tags.value = humanTags(post.tags).join(', ');
         elements.brief.value = post.brief || '';
-        elements.content.value = post.contentMarkdown || post.content || '';
+        window.CMSVisual.setContent(post.contentMarkdown || post.content || '');
         elements.featured.checked = Boolean(post.isPinnedToBlog || post.isFeatured);
         elements.deleteButton.hidden = false;
         elements.publishButton.textContent = post._cmsStatus === 'published' ? 'Publish changes' : 'Publish';
@@ -143,6 +143,7 @@
         state.selectedId = null;
         state.originalPost = null;
         elements.form.reset();
+        window.CMSVisual.setContent('');
         elements.slug.dataset.edited = '';
         elements.editorHeading.textContent = 'Create a post';
         elements.postState.textContent = 'New posts start as drafts.';
@@ -161,7 +162,7 @@
     function collectPost() {
         const title = elements.title.value.trim();
         const id = state.selectedId || `cms-${crypto.randomUUID()}`;
-        const content = elements.content.value.trim();
+        const content = window.CMSVisual.getContent().trim();
         const tags = elements.tags.value.split(',').map((tag) => tag.trim()).filter(Boolean);
         const now = new Date().toISOString();
         const base = state.originalPost || {};
@@ -187,6 +188,9 @@
 
     async function savePost(status) {
         if (!elements.form.reportValidity()) return;
+        if (!window.CMSVisual.hasContent()) return;
+        if (status === 'draft' && state.originalPost?._cmsStatus === 'published' &&
+            !window.confirm('Saving this published post as a draft removes it from the live site. Continue?')) return;
         const post = collectPost();
         const route = state.selectedId ? `/api/posts/${encodeURIComponent(state.selectedId)}` : '/api/posts';
         const method = state.selectedId ? 'PUT' : 'POST';
@@ -255,3 +259,4 @@
         setLoginMessage('The CMS API needs its Worker URL. Follow CMS_SETUP.md to configure it.');
     }
 })();
+
